@@ -1,0 +1,6 @@
+{
+  "name": "@amate/db", "private": true, "license": "Apache-2.0", "type": "module", "exports": { ".": "./src/index.ts", "./avatar": "./src/avatar.ts", "./roles": "./src/roles.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "generate": "drizzle-kit generate", "migrate": "node --import tsx src/migrate.ts", "prune-snapshots": "node --import tsx src/prune-snapshots.ts" },
+  "dependencies": { "drizzle-orm": "0.45.2", "pg": "^8.16.3", "dotenv": "^17.2.3" },
+  "devDependencies": { "@types/pg": "^8.15.5", "drizzle-kit": "^0.31.5", "tsx": "^4.20.0" }
+}

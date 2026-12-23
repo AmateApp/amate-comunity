@@ -1,0 +1,359 @@
+.scriba-settings { border-bottom: 1px solid var(--border); padding: 0 0 1.4rem; margin-bottom: 1.4rem; }
+.scriba-settings fieldset { display: grid; gap: .8rem; margin: 1rem 0; }
+.scriba-settings label, .scriba-settings .node-prices { display: grid; gap: .35rem; }
+.scriba-settings .node-prices div { display: flex; justify-content: space-between; }
+.node-prices { background: var(--color-muted); border-radius: 7px; padding: 10px; font-size: 11px; }
+.node-prices div { align-items: center; gap: 6px; margin-top: 4px; }
+@keyframes scriba-spin { to { transform: rotate(360deg); } }
+.scriba-settings p { color: var(--muted-text); }
+.scriba-settings h3 { display: inline-flex; align-items: center; gap: .45rem; }
+.scriba-connection-form > fieldset { display: grid; width: 100%; min-width: 0; gap: 12px; }
+.scriba-connection-form > fieldset { margin-top: 30px; }
+.scriba-connection-form legend { margin: 0 16px 11px; font-size: 16px; font-weight: 600; }
+.scriba-usage-link { display: inline-block; margin: -2px 0 12px; font-size: 13px; }
+.scriba-usage-link + .settings-row { border-top: 1px solid var(--settings-line); }
+.scriba-source { display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+.scriba-source + .scriba-source { border-top: 1px solid var(--settings-line); }
+.scriba-source > svg { flex: none; color: var(--amate-muted); }
+.scriba-source:has(:checked) > svg { color: var(--amate-accent-text); }
+.scriba-source input { width: 16px; height: 16px; accent-color: var(--amate-accent-text); flex: none; }
+.scriba-source span { flex: 1; display: grid; gap: 2px; }
+.scriba-source strong { font-size: 14px; }
+.scriba-source small, .scriba-provider-fields > p { font-size: 13px; color: var(--amate-muted); overflow-wrap: anywhere; }
+.scriba-provider-fields { padding-block: 14px; }
+.scriba-provider-fields legend { float: left; width: 100%; margin: 0; }
+.scriba-provider-fields > .settings-row { min-height: 32px; padding-block: 0; }
+.scriba-connection-form > button[type="submit"] { display: flex; margin: 12px 0 0 auto; }
+.scriba-connection-form .settings-control .button { white-space: normal; }
+.scriba-field { display: grid; gap: .35rem; min-width: 0; font-size: .88rem; }
+.scriba-model-field { display: flex; align-items: end; gap: .6rem; }
+.scriba-model-field .scriba-field { flex: 1; }
+.scriba-connection-form a, .scriba-config-link { text-decoration: underline; text-underline-offset: .15rem; color: var(--accent); }
+.scriba-config-link { display: inline-block; margin-bottom: .5rem; font-size: .8rem; }
+@media (max-width: 540px) { .scriba-model-field { flex-direction: column; align-items: stretch; } }
+.scriba-workspace-default { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.scriba-workspace-default summary { cursor: pointer; font-size: .9rem; font-weight: 600; }
+.scriba-workspace-default .amber-weekly { --usage-fill: var(--accent); display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+.scriba-settings { padding-top: .75rem; border: 0; }
+
+.scriba-trigger, .scriba-dock {
+  --scriba-inset: max(18px, env(safe-area-inset-right));
+  --scriba-bottom: max(18px, env(safe-area-inset-bottom));
+  position: fixed; right: var(--scriba-inset); z-index: 22;
+}
+.scriba-trigger {
+  bottom: var(--scriba-bottom); display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-primary-foreground) 24%, transparent); border-radius: 16px;
+  background: var(--amate-brand); color: var(--amate-on-brand);
+  box-shadow: 0 4px 16px #20211f33, 0 1px 3px #20211f1c;
+}
+.scriba-trigger:hover { background: color-mix(in srgb, var(--amate-brand) 90%, var(--amate-on-brand)); }
+.companion-gaze { display: flex; pointer-events: none; }
+.companion-snooze {
+  position: absolute; bottom: calc(100% - 3px); left: 4px; display: flex; align-items: flex-end;
+  color: var(--amate-brand); font-weight: 800; line-height: 1; text-shadow: 0 0 3px var(--amate-surface);
+}
+.companion-snooze span:first-child { font-size: 11px; }
+.companion-snooze span:nth-child(2) { font-size: 14px; margin-bottom: 5px; animation-delay: .24s; }
+.companion-snooze span:last-child { font-size: 17px; margin-bottom: 12px; animation-delay: .48s; }
+.companion-gaze[data-sleeping=true] rect { transform-box: fill-box; transform-origin: center; transform: scaleX(1.6); }
+@media (prefers-reduced-motion: no-preference) {
+  .companion-gaze .am-motion-agent-eyes-position { transition: transform .16s ease-out; }
+  .companion-gaze[data-sleeping=false] .am-motion-agent-eyes-position {
+    transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+  }
+  .companion-snooze span { animation: companion-drift 2.8s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .companion-gaze[data-sleeping=true] rect { transform: scale(1.6, .3); }
+}
+@keyframes companion-drift {
+  0%, 100% { opacity: .55; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+.scriba-working-dot { position: absolute; top: 1px; right: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--color-primary-foreground); border: 2px solid var(--color-primary); }
+.scriba-dock {
+  --scriba-dock-bottom: var(--scriba-bottom);
+  /* Leave the workspace header and its language selector accessible while the chat is open. */
+  --scriba-room: calc(100dvh - var(--scriba-dock-bottom) - 62px - env(safe-area-inset-top));
+  bottom: var(--scriba-dock-bottom); width: min(456px, calc(100% - 2 * var(--scriba-inset))); max-height: var(--scriba-room);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none;
+}
+.scriba-panel {
+  width: 100%; height: min(738px, var(--scriba-room)); min-height: 0; display: flex; flex-direction: column; isolation: isolate; pointer-events: auto;
+  overflow: hidden; font-family: var(--amate-font-sans); color: var(--amate-foreground); background: var(--amate-background);
+  border: 1px solid var(--amate-border-subtle); border-radius: 17px; box-shadow: 0 12px 40px #20211f18, 0 2px 6px #20211f12;
+}
+.scriba-heading { position: sticky; top: 0; z-index: 1; flex: none; display: flex; align-items: center; gap: 6px; background: var(--amate-background); border-bottom: 1px solid var(--amate-border-subtle); padding: 14px 17px; }
+.scriba-mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-right: 7px; border-radius: 12px; color: var(--amate-foreground); background: var(--amate-surface); }
+.scriba-heading-text { min-width: 0; flex: 1; }
+.scriba-heading h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 1.55rem/1.25 var(--amate-font-sans); }
+.scriba-heading .icon-button { width: 36px; height: 36px; }
+.scriba-conversation-menu .dropdown-item > svg:last-child:not(:first-child) { margin-left: auto; }
+.scriba-tooltip {
+  z-index: 120;
+  max-width: min(18rem, calc(100vw - 16px));
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--amate-foreground);
+  color: var(--amate-background);
+  font-size: .8rem;
+  line-height: 1.4;
+}
+.scriba-tooltip-anchor { display: inline-flex; }
+.scriba-tooltip-anchor:has(> :disabled) { cursor: not-allowed; }
+.scriba-tooltip-anchor > :disabled { pointer-events: none; }
+.scriba-earlier { align-self: center; font-size: .82rem; color: var(--accent); padding: 4px 8px; text-decoration: underline; text-underline-offset: .16em; }
+.scriba-conversation-menu { max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; }
+.scriba-recent-items .dropdown-item > span, .scriba-recent-items .scriba-thread-date { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scriba-conversation-menu .dropdown-item > svg { flex-shrink: 0; }
+.scriba-sessions-dialog { display: flex; flex-direction: column; gap: .65rem; }
+.scriba-session-list { list-style: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.scriba-period-calendar [data-day] { user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.scriba-period-calendar .rdp-range_start .rdp-day_button,
+.scriba-period-calendar .rdp-range_end .rdp-day_button { background: var(--accent); color: var(--amate-surface); }
+.scriba-period-calendar [data-today] .rdp-day_button { position: relative; font-weight: 600; }
+.scriba-period-calendar [data-today] .rdp-day_button::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; translate: -50% 0;
+  width: 4px; height: 4px; border-radius: 50%; background: currentColor;
+}
+.scriba-session-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .5rem; }
+.scriba-session-filters .button { min-height: 41px; max-width: 13rem; }
+.scriba-session-filters .button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .scriba-session-filters .button { max-width: 8rem; } }
+.scriba-session-list li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+.scriba-session-list .icon-button { flex: none; }
+.scriba-session-list li > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; text-align: start; width: 100%; padding: .8rem .7rem; border-radius: 14px; }
+.scriba-session-list button[aria-current=true] { background: color-mix(in srgb, var(--color-muted) 40%, transparent); }
+.scriba-session-list button:is(:hover, :focus-visible) { background: var(--color-muted); }
+.scriba-session-list button span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.scriba-session-list button svg { flex-shrink: 0; color: var(--accent); }
+.scriba-thread { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.scriba-viewport { min-height: 0; flex: 1; width: 100%; min-width: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+.scriba-messages { padding: 22px 20px; min-height: 100%; display: flex; flex-direction: column; gap: 34px; }
+.scriba-empty { margin: auto 0; padding: 12px 4px; }
+.scriba-empty h3 { font: 500 1.7rem/1.26 var(--amate-font-sans); letter-spacing: -.035em; }
+.scriba-previous-chat { margin-top: 6px; min-height: 44px; color: var(--amate-muted); text-decoration: underline; text-underline-offset: 3px; }
+.scriba-question { max-width: 82%; border-radius: 15px; background: var(--amate-selected); padding: 10px 17px; white-space: pre-wrap; font-size: 1.28rem; line-height: 1.45; }
+.scriba-reply { width: 100%; gap: 13px; }
+.scriba-byline, .scriba-author, .scriba-phase, .scriba-reply-actions, .scriba-copy { display: flex; align-items: center; }
+.scriba-byline { gap: 13px; min-height: 24px; }
+.scriba-author { min-width: 0; gap: 9px; font-size: 1.12rem; font-weight: 650; }
+.scriba-author > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scriba-author svg, .scriba-phase i { flex: none; }
+.scriba-phase { flex: none; gap: 8px; color: var(--amate-muted); font-size: 1.1rem; line-height: 1.32; }
+.scriba-phase i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .scriba-phase i { animation: scriba-pulse 1.8s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .scriba-markdown [data-arrival] { opacity: 1 !important; } }
+@keyframes scriba-pulse { 50% { opacity: .35; } }
+.scriba-reply-actions { gap: 2px; margin-inline-start: -6px; }
+.scriba-reply-actions .icon-button, .scriba-copy { min-width: 32px; min-height: 32px; justify-content: center; color: var(--amate-muted); border-radius: 7px; }
+.scriba-copy { gap: 5px; font-size: .8rem; }
+.scriba-copy:hover { background: var(--amate-selected); }
+@media (hover: hover) {
+  .scriba-reply:not(:hover):not(:focus-within) .scriba-reply-actions[data-working] { opacity: 0; }
+}
+.scriba-incomplete { color: var(--amate-muted); font-size: .88rem; }
+.scriba-continue { align-self: start; font-size: .84rem; min-height: 32px; }
+.scriba-markdown { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 1.35rem; line-height: 1.5; }
+.scriba-markdown > * + * { margin-top: .72em; }
+.scriba-markdown :is(h1,h2,h3,h4,strong) { font-weight: 600; }
+.scriba-markdown :is(h1,h2,h3,h4) { line-height: 1.35; text-wrap: pretty; margin-block: 1.05em .25em; }
+.scriba-markdown :is(h1,h2) { font-size: 1.14em; }
+.scriba-markdown > :first-child { margin-top: 0; }
+.scriba-markdown :is(ul,ol) { padding-inline-start: 1.4em; }
+.scriba-markdown li + li { margin-top: .25em; }
+.scriba-markdown ul { list-style: disc; } .scriba-markdown ol { list-style: decimal; }
+.scriba-markdown a { color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
+.scriba-markdown pre { max-width: 100%; overflow-x: auto; }
+.scriba-markdown pre, .scriba-markdown :not(pre) > code { background: var(--color-muted); border-radius: 5px; padding: .1em .3em; font-size: .9em; }
+.scriba-markdown pre { padding: .75em; }
+.scriba-table-scroll { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; border: 1px solid var(--border); border-radius: 9px; }
+.scriba-table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scriba-table-scroll table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.scriba-table-scroll :is(th,td) { text-align: start; vertical-align: top; padding: .52em .78em; border-bottom: 1px solid var(--border); }
+.scriba-table-scroll thead th { font-weight: 600; background: var(--color-muted); }
+.scriba-table-scroll th, .scriba-table-scroll td > div { max-width: 26ch; overflow-wrap: anywhere; }
+.scriba-table-scroll tbody th { font-weight: 500; }
+.scriba-table-scroll tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-muted) 35%, transparent); }
+.scriba-table-scroll tbody tr:last-child > * { border-bottom: 0; }
+.scriba-markdown blockquote { border-inline-start: 2px solid var(--border); padding-inline-start: .75em; }
+.scriba-activity { font-size: .83rem; color: color-mix(in srgb, var(--color-foreground) 76%, var(--color-background)); }
+.scriba-visual-switch { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; border-radius: 6px; }
+.scriba-visual-switch:hover { color: var(--accent); background: var(--color-muted); }
+.scriba-activity-dialog { max-width: min(400px, calc(100vw - 24px)); }
+.scriba-activity ol { display: grid; gap: 2px; margin: 4px 0 7px; }
+.scriba-activity li { position: relative; display: flex; align-items: center; gap: 7px; min-height: 22px; padding-left: 1px; }
+.scriba-activity li:not(:last-child)::before { content: ''; position: absolute; left: 9px; top: 50%; bottom: calc(-50% - 2px); width: 1px; background: var(--border); }
+.scriba-trace-marker { position: relative; flex: none; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: var(--color-background); color: var(--accent); }
+.scriba-activity li[data-state=running] .scriba-trace-marker svg { animation: scriba-spin 1.15s linear infinite; }
+.scriba-trace-error-label { font-weight: 600; }
+.scriba-trace-errors, .scriba-activity li[data-state=failed] { color: var(--amate-error); }
+.scriba-activity li[data-state=failed] .scriba-trace-marker { color: inherit; }
+.scriba-created-link { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 3px 4px; border-radius: 5px; }
+.scriba-created-link:hover { background: var(--color-muted); }
+.scriba-created-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scriba-created-link .navigation-badge { flex: none; margin-inline-start: auto; }
+.scriba-visual { min-width: 0; margin-block: 3px; padding: 13px; border: 1px solid var(--border); border-radius: 12px; overflow-wrap: anywhere; background: var(--color-background); }
+.scriba-visual figcaption { margin-bottom: 11px; font-weight: 600; font-size: .97rem; line-height: 1.35; }
+.scriba-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(124px,100%),1fr)); gap: 7px; }
+.scriba-metrics > div { min-width: 0; padding: 9px 10px; border-radius: 7px; background: color-mix(in srgb, var(--accent) 6%, var(--color-background)); }
+.scriba-metrics dt { font-size: .83rem; }
+.scriba-metrics dd { margin-top: 5px; color: var(--accent); font: 600 1.38rem/1.2 var(--amate-font-sans); font-variant-numeric: tabular-nums; }
+.scriba-bars { display: grid; gap: 10px; }
+.scriba-bar-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; align-items: baseline; font-size: .88rem; }
+.scriba-bar-row dd { display: contents; }
+.scriba-bar-value { justify-self: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scriba-bar-track { grid-column: 1 / -1; position: relative; height: 7px; border-radius: 2px; overflow: hidden; background: var(--color-muted); }
+.scriba-bar-fill, .scriba-bar-zero { position: absolute; inset-block: 0; }
+.scriba-bar-fill { border-radius: 2px; background: var(--accent); }
+.scriba-bar-fill[data-negative] { background: var(--amate-error); }
+.scriba-bar-zero { z-index: 1; width: 1px; background: var(--color-foreground); }
+.scriba-visual-switch { margin-top: 10px; padding-inline: 5px; color: var(--accent); font-size: .8rem; }
+.scriba-scroll { align-self: center; flex: none; display: flex; align-items: center; gap: 5px; min-height: 32px; margin-block: 2px 5px; padding-inline: 10px; color: var(--amate-muted); font-size: .82rem; border-radius: 6px; }
+.scriba-scroll:hover { background: var(--amate-selected); }
+.scriba-compose { flex: none; padding: 0 14px 14px; }
+.scriba-compose form { display: flex; flex-direction: column; padding: 12px; border-radius: 15px; border: 1px solid var(--amate-border-subtle); background: var(--amate-surface); }
+.scriba-compose form:focus-within { border-color: color-mix(in srgb, var(--amate-focus) 33%, var(--amate-border-subtle)); }
+.scriba-compose textarea { resize: none; width: 100%; field-sizing: content; min-height: 47px; max-height: 17dvh; padding: 2px 3px; outline: none; font-size: 1.13rem; }
+.scriba-compose-actions { display: flex; gap: 5px; align-items: center; }
+.scriba-compose-actions > .scriba-tooltip-anchor:has(> .scriba-add) { margin-inline-end: auto; }
+.scriba-review-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 8px 16px; border-bottom: 1px solid var(--amate-border-subtle); font-size: .83rem; }
+.scriba-review-notice button { min-height: 32px; }
+.scriba-compose-actions .scriba-add { width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 50%; }
+.scriba-attach-menu { z-index: 115; min-width: 12rem; }
+.scriba-attach-menu small { display: block; font-size: .73rem; color: var(--muted-text); }
+.scriba-attach-menu [data-highlighted] { outline: none; background: var(--color-muted); }
+.scriba-files { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.scriba-question .scriba-files { margin: 6px 0 0; }
+.scriba-files li { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0; padding: 3px 7px; border: 1px solid var(--border); border-radius: 7px; font-size: .77rem; }
+.scriba-files li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scriba-files li svg { flex-shrink: 0; }
+.scriba-files li button { display: grid; place-items: center; padding: 3px; }
+.scriba-compose-actions[data-dictating] > .scriba-tooltip-anchor:has(> .scriba-add) { display: none; }
+.scriba-dictation { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; border-radius: 20px; background: var(--color-muted); padding: 3px 4px 3px 12px; }
+.scriba-record-status { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.scriba-record-status > i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.scriba-dictation .icon-button { margin-inline-start: auto; }
+.scriba-wave { height: 24px; display: flex; flex: 1; align-items: center; justify-content: center; gap: 2px; overflow: hidden; }
+.scriba-wave i { flex: 0 1 3px; border-radius: 2px; background: var(--accent); }
+.scriba-spinner { animation: scriba-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .scriba-spinner { animation: none; } }
+.scriba-send { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--color-primary); color: var(--color-primary-foreground); }
+.scriba-compose .form-error { margin: 0 0 8px; }
+.scriba-memory-nav { flex-shrink: 0; margin: 2px 12px; }
+@media (max-height: 520px) {
+  .scriba-dock { --scriba-dock-bottom: max(6px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 760px), (max-width: 999px) and (max-height: 520px) and (pointer: coarse) {
+  html:has(.scriba-dock) { overflow: hidden; }
+  .scriba-trigger {
+    --scriba-inset: calc(24px + env(safe-area-inset-right));
+    --scriba-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .scriba-dock {
+    inset: var(--scriba-viewport-top, 0px) 0 auto;
+    width: 100%; height: var(--scriba-viewport-height, 100dvh); max-height: none; z-index: 40;
+    gap: 0; pointer-events: auto; background: var(--color-background);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .scriba-panel { flex: 1; height: auto; border: 0; border-radius: 0; box-shadow: none; }
+  .scriba-messages { padding-inline: 14px; }
+  .scriba-compose { padding-bottom: 28px; }
+  .scriba-compose textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scriba-activity li[data-state=running] .scriba-trace-marker svg { animation: none; }
+}
+.scriba-deliverables { display: grid; gap: 6px; margin-top: 4px; }
+.scriba-result { display: flex; align-items: flex-start; gap: 13px; width: 100%; min-width: 0; padding: 14px 17px; text-align: start; background: var(--amate-surface); border: 1px solid var(--amate-border-subtle); border-radius: 12px; }
+.scriba-result:hover { border-color: var(--amate-muted); }
+.scriba-result > svg { flex: none; margin-top: 3px; color: var(--amate-muted); }
+.scriba-result > svg:last-child { margin-inline-start: auto; }
+.scriba-result span { min-width: 0; display: grid; gap: 5px; overflow-wrap: anywhere; }
+.scriba-result strong { font-size: 1.18rem; font-weight: 600; }
+.scriba-result small { font-size: 1rem; color: var(--amate-muted); }
+.scriba-checks small { font-size: .87rem; color: var(--amate-muted); }
+.scriba-checks { font-size: .87rem; overflow-wrap: anywhere; }
+.scriba-checks li { padding: 6px 0; border-bottom: 1px solid var(--amate-border-subtle); }
+.scriba-checks li small { display: block; }
+.scriba-checks a { text-decoration: underline; }
+@media (pointer: coarse) {
+  .scriba-heading .icon-button, .scriba-reply-actions .icon-button, .scriba-copy, .scriba-compose-actions :is(.icon-button, .scriba-send), .scriba-continue, .scriba-scroll { min-width: 44px; min-height: 44px; }
+  .scriba-conversation-menu .dropdown-item { min-height: 44px; }
+}
+.scriba-change-review pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .79rem/1.45 var(--font-mono),monospace; }
+.scriba-change-review section { border-block-end: 1px solid var(--border); margin-block: 10px; }
+.scriba-change-review dd { margin: 0 0 8px; }
+.scriba-thread-date { display: block; font-size: .71rem; color: var(--muted-text); white-space: normal; }
+
+.exchange-badge { position: absolute; top: -3px; right: -3px; border: 2px solid var(--color-background); border-radius: 999px; padding: 0 5px; min-width: 20px; background: var(--color-foreground); color: var(--color-background); font: 600 11px/17px var(--font-sans); }
+.exchange-toggle { position: relative; }
+.exchange-arrival { position: absolute; right: calc(100% + .65rem); max-width: min(65vw, 20rem); width: max-content; padding: .45rem .75rem; background: var(--color-background); color: var(--color-foreground); border: 1px solid var(--border); border-radius: .65rem; font: 500 .85rem/1.3 var(--font-sans); overflow-wrap: anywhere; }
+.exchange-incoming { display: flex; align-items: center; gap: .45rem; padding: .5rem .8rem; text-align: start; color: var(--accent); border-bottom: 1px solid var(--border); }
+.exchange-toggle i { position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .scriba-trigger[data-new=true] .exchange-badge { animation: exchange-arrival .65s ease-in-out 2; }
+  @keyframes exchange-arrival { 50% { transform: translateY(-4px); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent); } }
+}
+.scriba-exchange { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.exchange-toolbar, .exchange-actions { display: flex; align-items: center; gap: .45rem; }
+.exchange-toolbar { padding: .55rem .75rem; border-bottom: 1px solid var(--border); }
+.exchange-toolbar strong { flex: 1; font-size: .93rem; overflow-wrap: anywhere; }
+.exchange-scroll { overflow-y: auto; overscroll-behavior: contain; padding: .9rem; flex: 1; }
+.exchange-actions { flex-wrap: wrap; margin: .65rem 0; }
+.exchange-form fieldset, .exchange-form label, .exchange-note label, .exchange-note { display: grid; gap: .35rem; min-width: 0; }
+.exchange-form fieldset { border: 0; padding: 0; gap: .85rem; }
+.exchange-form .exchange-recipients { gap: .35rem; }
+.exchange-form .exchange-recipients label { display: flex; align-items: center; gap: .45rem; }
+.exchange-form label, .exchange-note label { font-size: .84rem; font-weight: 500; }
+.exchange-form textarea, .exchange-note textarea { resize: vertical; }
+.exchange-list-item { display: flex; width: 100%; padding: .65rem .4rem; align-items: center; justify-content: space-between; text-align: start; }
+.exchange-list-item span { display: grid; }
+.exchange-list-item small, .exchange-event small, .exchange-context { color: var(--muted-text); font-size: .78rem; }
+.exchange-list-item b { color: var(--accent); }
+.exchange-context { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem; }
+.exchange-context a, .exchange-diff summary { color: var(--accent); }
+.exchange-event { border-radius: .7rem; border: 1px solid var(--border); padding: .65rem; margin: .65rem 1.5rem .65rem 0; overflow-wrap: anywhere; }
+.exchange-event[data-mine=true] { margin: .65rem 0 .65rem 1.5rem; background: var(--color-muted); }
+.exchange-event p, .exchange-prompt { white-space: pre-wrap; font-size: .92rem; }
+.exchange-prompt { padding-block: .6rem; }
+.exchange-prompt svg { display: inline; color: var(--accent); }
+.exchange-diff pre, .exchange-form pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; padding: .45rem; border-left: 2px solid var(--border); }
+.exchange-note { margin-block: .7rem; }
+
+@media (min-width: 1000px) {
+  .workspace-shell:has(.scriba-dock[data-app-preview]) { --app-chat-width: clamp(310px, 27vw, 416px); }
+  .scriba-dock[data-app-preview] { width: var(--app-chat-width); }
+  .workspace-shell:has(.scriba-dock[data-app-preview]) .reading-layout { display: block; margin-inline: 0 var(--app-chat-width); padding-inline: clamp(18px, 2vw, 40px); }
+  .workspace-shell:has(.scriba-dock[data-app-preview]) .reading-page { padding-inline: 0; }
+  .workspace-shell:has(.scriba-dock[data-app-preview]) .reading-rail { display: none; }
+}
+
+.companion-name-form { display: grid; gap: 7px; }
+.companion-name-form label { font-weight: 600; }
+.companion-name-form .input { width: 100%; min-height: 44px; background: var(--amate-surface); }
+.companion-name-form small, .scriba-plan-status { color: var(--amate-muted); font-size: 13px; line-height: 1.5; }
+.companion-name-form .button { justify-self: start; margin-top: 5px; }
+.scriba-personal > .companion-name-form { margin: 0 16px 42px; }
+.scriba-plan-status { margin-block: 0 12px; }
+.scriba-dock[data-app-preview] :is(.scriba-question, .scriba-markdown) { font-size: 1.08rem; line-height: 1.5; }
+.scriba-dock[data-app-preview] .scriba-author { font-size: .96rem; font-weight: 600; }
+.scriba-app-context { display: flex; flex: none; align-items: center; gap: 9px; padding: 8px 16px; border-bottom: 1px solid var(--amate-border-subtle); font-size: .82rem; font-weight: 500; }
+.scriba-app-context > svg { flex: none; color: var(--amate-muted); }
+.scriba-app-context > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 1000px) {
+  .scriba-dock[data-app-preview] { right: 0; top: 56px; bottom: 0; max-height: none; }
+  .scriba-dock[data-app-preview] .scriba-panel { height: 100%; border-radius: 0; border-width: 0 0 0 1px; box-shadow: none; }
+  .scriba-dock[data-app-preview] .scriba-mark { width: 34px; height: 34px; background: transparent; }
+}
+@media (max-width: 999px) {
+  html:has(.scriba-dock[data-app-preview]) { overflow: hidden; }
+  .scriba-dock[data-app-preview] { inset: var(--scriba-viewport-top, 0px) 0 auto; z-index: 40; width: 100%; height: var(--scriba-viewport-height, 100dvh); max-height: none; background: var(--amate-background); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  /* Safari's translucent keyboard accessories extend below the visual viewport. */
+  .scriba-dock[data-app-preview]::before { content: ""; position: absolute; inset: 0 0 auto; height: 100lvh; z-index: -1; pointer-events: none; background: var(--amate-background); }
+  .scriba-dock[data-app-preview] .scriba-panel { height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .scriba-dock[data-app-preview] textarea { font-size: 16px; }
+}

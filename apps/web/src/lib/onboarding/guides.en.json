@@ -1,0 +1,36 @@
+[
+  {
+    "key": "guide-0",
+    "parentKey": null,
+    "kind": "folder",
+    "title": "Getting started with {{appName}}"
+  },
+  {
+    "key": "guide-1",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Your first document",
+    "markdown": "In {{appName}}, you and your agents can write in the same document. Try it here. Every change is saved automatically.\n\n## What do you want to achieve this week?\n\nReplace this example with your own plan. Click a cell to edit it.\n\n| Goal | Next step |\n| --- | --- |\n| Prepare the pilot | Invite five customers |\n| Gather feedback | Write three questions |\n\nTo add a list or a table, type **/** at the start of a line. You can return to this guide from the sidebar."
+  },
+  {
+    "key": "guide-2",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Organize and share",
+    "markdown": "Use a **workspace** for each team. Inside it, group documents by project, just like on your computer.\n\n## Create a folder\n\nIn the sidebar, create a folder called **Projects**. Open it and create a document called **Pilot plan**.\n\n## Work together\n\nInvite your team to the workspace. Use **Share** to let a member edit just the plan or the entire folder. Documents you add to the folder inherit its permissions.\n\nIn the comments on the plan, type **@** and choose someone to ask for a review."
+  },
+  {
+    "key": "guide-3",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Work with your agents",
+    "markdown": "Open the chat in the bottom right corner. Your agent’s default name is **Amber**. Ask a question about the document you have open.\n\n> Summarize this plan in three tasks and tell me what we still need to decide.\n\n## Create a mini app\n\nTry this prompt in your project document.\n\n> Create a mini app to track pilot interviews and show how many more we need to reach five.\n\n## Connect other agents\n\nIn **Settings → Agents**, connect Claude, Codex or another MCP-compatible agent. Choose which workspaces it can use. Its actions are limited by your role and the permissions you grant it."
+  },
+  {
+    "key": "contributing",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Contributing",
+    "markdown": "Have a suggestion or a fix? Read the [contribution guide](https://github.com/AmateApp/amate-comunity/blob/main/CONTRIBUTING.md).\n\n1. Search issues and discuss major designs before coding. Fork the repository and branch from `main`.\n2. Run `make dev` and work with isolated test data. Preserve Yjs revisions, workspace permissions, MCP scopes and the privacy of personal memory. Never commit credentials or customer data.\n3. Add tests and update English and Spanish UI labels. Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `make check`.\n4. Write an English commit and PR title. Describe the problem, changes and verification. Submit a pull request. It needs passing checks, one independent approval and resolved review threads.\n\nReport security concerns privately via GitHub Security. Contributions use Apache-2.0."
+  }
+]

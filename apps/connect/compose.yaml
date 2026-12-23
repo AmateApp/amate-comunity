@@ -1,0 +1,96 @@
+# Applied only by make connect. The edge network reaches the gateway, never the data network.
+x-remote: &remote
+  AMATE_APP_HOSTS: &origin https://${CONNECT_HOST:?run make connect}
+  AMATE_APP_LOCAL: "0"
+  AMATE_APP_ORIGIN: ${AMATE_APP_ORIGIN:-}
+x-tunnel: &tunnel
+  networks: [edge]
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+  depends_on: { proxy: { condition: service_healthy } }
+
+services:
+  web:
+    environment:
+      <<: *remote
+      BETTER_AUTH_URL: *origin
+      AMATE_MODE: production
+      AMATE_CONNECT_PROVIDER: ${PROVIDER:-proxy}
+  collab:
+    environment:
+      COLLABORATION_ALLOWED_ORIGINS: *origin
+      AMATE_MODE: production
+  app-runtime:
+    environment: *remote
+  proxy:
+    networks: [default, edge]
+    environment:
+      AMATE_HOST: ${CONNECT_HOST}
+      AMATE_AUTHORITY: ${CONNECT_HOST}
+      AMATE_PROTO: https
+  lan:
+    <<: *tunnel
+    profiles: [lan]
+    image: caddy:2-alpine
+    environment: { LAN_IP: "${LAN_IP:-127.0.0.1}" }
+    ports: ["${LAN_IP:-127.0.0.1}:443:8443"]
+    read_only: true
+    tmpfs: [/config, /tmp]
+    volumes:
+      - lan-pki:/data
+      - ./apps/connect/Lan.Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8081/ready]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  cloudflare:
+    <<: *tunnel
+    profiles: [cloudflare]
+    image: cloudflare/cloudflared:2026.12.2
+    read_only: true
+    user: "${CONNECT_UID:-65532}:${CONNECT_GID:-65532}"
+    command: [tunnel, --no-autoupdate, --metrics, '127.0.0.1:2000', run, --token-file, /run/secrets/tunnel]
+    secrets: [tunnel]
+    healthcheck:
+      test: [CMD, cloudflared, tunnel, --metrics, '127.0.0.1:2000', ready]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  tailscale:
+    <<: *tunnel
+    profiles: [tailscale]
+    image: tailscale/tailscale:v1.106.6
+    # Local Compose secrets are bind mounts. The uid of a 0600 key may differ on Linux.
+    cap_add: [DAC_OVERRIDE]
+    environment:
+      TS_AUTHKEY: file:/run/secrets/authkey
+      TS_AUTH_ONCE: "true"
+      TS_HOSTNAME: ${CONNECT_NODE:-amate}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    secrets: [authkey]
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./apps/connect/tailscale:/config:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:9002/readyz]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  edge:
+volumes:
+  lan-pki:
+  tailscale-state:
+secrets:
+  tunnel:
+    file: .local/cloudflare.token
+  authkey:
+    file: .local/tailscale.key

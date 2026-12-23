@@ -1,0 +1,10 @@
+# Optional local mode for a Docker VM shared with other development stacks.
+# Next builds on the host. The web server runs with the same Linux dependencies
+# and service credentials as the rest of the Compose development environment.
+services:
+  web:
+    volumes:
+      - ${PREBUILT_DIR:-./.local/selfhost-next}:/workspace/apps/web/.next
+    environment:
+      NODE_ENV: production
+    command: [node_modules/.bin/next, start, --hostname, 0.0.0.0, --port, "3000"]

@@ -1,0 +1,2 @@
+ALTER TABLE "scriba_turns" ADD COLUMN "conversation_pinned" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "scriba_turns" ADD COLUMN "conversation_deleted" boolean DEFAULT false NOT NULL;

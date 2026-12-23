@@ -1,0 +1,1 @@
+ALTER TABLE "scriba_turns" ADD COLUMN "last_step_at" timestamp with time zone;

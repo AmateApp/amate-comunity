@@ -1,0 +1,36 @@
+[
+  {
+    "key": "guide-0",
+    "parentKey": null,
+    "kind": "folder",
+    "title": "Primeros pasos en {{appName}}"
+  },
+  {
+    "key": "guide-1",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Tu primer documento",
+    "markdown": "En {{appName}}, tú y tus agentes pueden escribir en el mismo documento. Prueba aquí mismo. Cada cambio se guarda automáticamente.\n\n## ¿Qué quieres lograr esta semana?\n\nReemplaza este ejemplo con tu plan. Haz clic en una celda para editarla.\n\n| Objetivo | Próximo paso |\n| --- | --- |\n| Preparar el piloto | Invitar a cinco clientes |\n| Recoger opiniones | Escribir tres preguntas |\n\nPara añadir una lista o una tabla, escribe **/** al inicio de una línea. Puedes volver a esta guía desde la barra lateral."
+  },
+  {
+    "key": "guide-2",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Organiza y comparte",
+    "markdown": "Usa un **espacio de trabajo** para cada equipo. Dentro de él, agrupa los documentos por proyecto, como en tu computadora.\n\n## Crea una carpeta\n\nEn la barra lateral, crea una carpeta llamada **Proyectos**. Ábrela y crea un documento llamado **Plan del piloto**.\n\n## Trabaja en equipo\n\nInvita a tu equipo al espacio. En **Compartir**, puedes dar a un miembro permiso para editar solo el plan o toda la carpeta. Los documentos que añadas a la carpeta heredan sus permisos.\n\nEn los comentarios del plan, escribe **@** y elige a alguien para pedirle una revisión."
+  },
+  {
+    "key": "guide-3",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Trabaja con tus agentes",
+    "markdown": "Abre el chat de tu agente en la esquina inferior derecha. De forma predeterminada se llama **Amber**. Prueba a pedirle algo sobre el documento que tienes abierto.\n\n> Resume este plan en tres tareas y dime qué falta decidir.\n\n## Crea una miniapp\n\nEn el documento de tu proyecto, prueba este mensaje.\n\n> Crea una miniapp para registrar las entrevistas del piloto y mostrar cuántas faltan para llegar a cinco.\n\n## Conecta otros agentes\n\nEn **Configuración → Agentes**, conecta Claude, Codex u otro agente compatible con MCP. Elige los espacios que podrá usar. Sus acciones están limitadas por tu rol y los permisos que le concedas."
+  },
+  {
+    "key": "contributing",
+    "parentKey": "guide-0",
+    "kind": "page",
+    "title": "Contributing · Cómo contribuir",
+    "markdown": "Lee la [guía de contribución](https://github.com/AmateApp/amate-comunity/blob/main/CONTRIBUTING.md).\n\n1. Revisa los issues y comenta los cambios grandes antes de programar. Haz un fork y crea una rama desde `main`.\n2. Ejecuta `make dev` con datos de prueba aislados. Conserva las revisiones de Yjs, los permisos por espacio, los alcances MCP y la privacidad de la memoria personal. Nunca incluyas credenciales ni datos reales.\n3. Agrega pruebas y actualiza los textos en español e inglés. Ejecuta `pnpm typecheck`, `pnpm lint`, `pnpm test` y `make check`.\n4. Escribe el commit y el título del PR en inglés. Explica qué resolviste y cómo lo probaste. Para integrar el cambio se requieren verificaciones exitosas, una aprobación independiente y los comentarios resueltos.\n\nReporta los problemas de seguridad en privado mediante GitHub Security. Las contribuciones usan Apache-2.0."
+  }
+]

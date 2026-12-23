@@ -1,0 +1,1 @@
+ALTER TABLE "notification_emails" ADD COLUMN "delivery_mode" text DEFAULT 'legacy' NOT NULL;

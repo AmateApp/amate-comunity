@@ -1,0 +1,2 @@
+ALTER TABLE "documents" ADD COLUMN "kind" text DEFAULT 'page' NOT NULL;--> statement-breakpoint
+ALTER TABLE "documents" ADD CONSTRAINT "documents_kind_check" CHECK ("documents"."kind" in ('page', 'folder'));

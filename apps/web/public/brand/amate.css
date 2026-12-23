@@ -1,0 +1,43 @@
+@import "./amate-tokens.css";
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/brand/fonts/manrope.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/brand/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Pair the suggested ink colors across themes. Other choices retain their exact hex value. */
+[data-text-color="#20211f" i], [data-text-color="#f2f0e9" i] { color: var(--amate-foreground) !important; }
+[data-text-color="#686a64" i], [data-text-color="#b8b9b3" i] { color: var(--amate-muted) !important; }
+[data-text-color="#397354" i], [data-text-color="#9ed8b4" i] { color: var(--amate-success) !important; }
+[data-text-color="#365e83" i], [data-text-color="#a9cfff" i] { color: var(--amate-info) !important; }
+[data-text-color="#a33d36" i], [data-text-color="#ffb4a9" i] { color: var(--amate-error) !important; }
+
+.amate-wordmark {
+  display: inline-block;
+  vertical-align: middle;
+  width: 144px;
+  aspect-ratio: 455 / 120;
+  max-width: 100%;
+  line-height: 0;
+}
+.amate-wordmark img { display: block; width: 100%; height: auto; }
+.amate-wordmark .amate-dark { display: none; }
+:root[data-theme="dark"] .amate-wordmark .amate-light { display: none; }
+:root[data-theme="dark"] .amate-wordmark .amate-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .amate-wordmark .amate-light { display: none; }
+  :root:not([data-theme="light"]) .amate-wordmark .amate-dark { display: block; }
+}
+
+.companion-mark { display: inline-flex; flex: none; vertical-align: middle; color: var(--amate-foreground); }
+.companion-mark > .am-motion-agent { color: inherit; }
+.companion-mark.inverse { color: var(--amate-on-brand); }

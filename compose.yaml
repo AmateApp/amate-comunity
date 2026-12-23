@@ -1,0 +1,213 @@
+# Amate Server · Community. Run make init once, then make server.
+name: amate-community
+x-restart: &service
+  restart: unless-stopped
+  init: true
+  security_opt: [no-new-privileges:true]
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+x-collab: &collab
+  image: amate-oss/collab:local
+  build: { context: ., dockerfile: infra/containers/Dockerfile, target: collaboration, args: { RUNTIME_BASE: base } }
+x-db: &db
+  AMATE_DATABASE: ${AMATE_DATABASE:-postgres}
+  DB_HOST: db
+  DB_NAME: amate
+  DB_USER: amate_app
+  DB_PASSWORD: ${APP_DB_PASSWORD:?run make init}
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 10
+  start_period: 15s
+x-runtime: &runtime
+  AMATE_APP_ORIGIN: ${AMATE_APP_ORIGIN:-http://127.0.0.1:${AMATE_APP_PORT:-3181}}
+  AMATE_APP_HOSTS: &origin http://localhost:${APP_PORT:-3180}
+  AMATE_APP_LOCAL: "1"
+services:
+  app-runtime:
+    <<: *service
+    build: { context: ., dockerfile: apps/app-runtime/Dockerfile }
+    networks: [applications]
+    read_only: true
+    cap_drop: [ALL]
+    ports: ["127.0.0.1:${AMATE_APP_PORT:-3181}:3081"]
+    environment:
+      <<: *runtime
+    healthcheck: { <<: *health, test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:3081/health] }
+  pglite:
+    <<: *service
+    profiles: [pglite]
+    build: ./deploy/pglite
+    network_mode: none
+    environment: { PGLITE_DATA: "/data/${PGLITE_GENERATION:-db}" }
+    volumes: [lite:/data, ipc:/ipc]
+    healthcheck: { <<: *health, test: [CMD-SHELL, 'test -S /ipc/.s.PGSQL.5432'] }
+  db:
+    profiles: [postgres]
+    <<: *service
+    image: postgres:17-alpine
+    environment: { PGDATA: "/var/lib/postgresql/data/${PG_GENERATION:-main}", POSTGRES_DB: amate, POSTGRES_USER: amate_owner, POSTGRES_PASSWORD: "${DB_OWNER_PASSWORD:?run make init}" }
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck: { <<: *health, test: [CMD, pg_isready, -U, amate_owner, -d, amate] }
+  redis:
+    <<: *service
+    image: redis:8.2-alpine
+    environment: { REDISCLI_AUTH: "${REDIS_PASSWORD:?run make init}" }
+    command: [sh, -ec, 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes: [cache:/data]
+    healthcheck: { <<: *health, test: [CMD, redis-cli, ping] }
+  storage:
+    <<: *service
+    image: dxflrs/garage:v2.2.0
+    environment: { GARAGE_RPC_SECRET: "${GARAGE_RPC_SECRET:?run make init}" }
+    volumes: [./infra/selfhost/garage.toml:/etc/garage.toml:ro, objects:/var/lib/garage]
+    healthcheck: { <<: *health, test: [CMD, /garage, status] }
+  storage-init:
+    build: { context: infra/selfhost, dockerfile: storage.Dockerfile }
+    network_mode: service:storage
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+      AWS_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?run make init}
+      AWS_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?run make init}
+    volumes: [./infra/selfhost/garage.toml:/etc/garage.toml:ro, objects:/var/lib/garage:ro]
+    depends_on: { storage: { condition: service_healthy } }
+  migrate:
+    volumes: [ipc:/ipc:ro, ./.local/db-ca:/db-ca:ro]
+    env_file:
+      - { path: ".local/database-owner.env", required: false }
+    image: amate-oss/collab:local
+    pull_policy: never
+    environment:
+      <<: *db
+      DB_USER: amate_owner
+      DB_PASSWORD: ${DB_OWNER_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    command: [node, --import, /app/runtime.mjs, /app/packages/db/migrate.mjs]
+    depends_on:
+      db: { condition: service_healthy, required: false }
+      pglite: { condition: service_healthy, required: false }
+  mail:
+    profiles: [development]
+    <<: *service
+    image: axllent/mailpit:v1.27.8
+    ports: ["127.0.0.1:${MAIL_PORT:-9125}:8025"]
+    environment: { MP_DATABASE: /data/mailpit.db }
+    volumes: [mail:/data]
+  web:
+    volumes: [ipc:/ipc:ro, ./.local/db-ca:/db-ca:ro]
+    <<: *service
+    image: amate-oss/web:local
+    env_file:
+      - { path: ".local/database-app.env", required: false }
+      - { path: ".local/server-integrations.env", required: false }
+    build:
+      context: .
+      dockerfile: infra/containers/Dockerfile
+      target: web
+      args: { RUNTIME_BASE: base, KNOWLEDGE_EMBEDDINGS: "${KNOWLEDGE_EMBEDDINGS:-on}" }
+    environment:
+      <<: [*db, *runtime]
+      AMATE_PUBLISH_WORKSPACE: ${AMATE_PUBLISH_WORKSPACE:-}
+      AMATE_PUBLISH_HOST: ${AMATE_PUBLISH_HOST:-}
+      BETTER_AUTH_URL: *origin
+      # Tokens are checked against this instance, even when a tunnel terminates TLS.
+      AMATE_MCP_JWKS_URL: http://127.0.0.1:3000/api/auth/jwks
+      NEXT_TELEMETRY_DISABLED: "1"
+      KNOWLEDGE_EMBEDDINGS: ${KNOWLEDGE_EMBEDDINGS:-on}
+      AMATE_APP_LIMITS: ${AMATE_APP_LIMITS:-}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?run make init}
+      COLLABORATION_SECRET: ${COLLABORATION_SECRET:?run make init}
+      COLLABORATION_HTTP_URL: http://collab:1234
+      CRON_SECRET: ${CRON_SECRET:?run make init}
+      AMATE_CLOUD_S3_ENDPOINT: ${AMATE_CLOUD_S3_ENDPOINT:-}
+      AMATE_IMAGE_STORAGE: s3
+      S3_BUCKET: amate
+      S3_ENDPOINT: http://storage:3900
+      AWS_REGION: garage
+      AWS_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?run make init}
+      AWS_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?run make init}
+      AUTH_APPLE_ENABLED: ${AUTH_APPLE_ENABLED:-false}
+      SCRIBA_SUBSCRIPTIONS_ENABLED: ${SCRIBA_SUBSCRIPTIONS_ENABLED:-true}
+      AMATE_MEMBER_LIMIT: ${AMATE_MEMBER_LIMIT:-0}
+      AMATE_CHECK_RESEND_USAGE: ${AMATE_CHECK_RESEND_USAGE:-false}
+      AMATE_MAIL_PORT: ${MAIL_PORT:-9125}
+      AMATE_MODE: ${AMATE_MODE:-production}
+      AMATE_MAIL_PROVIDER: ${AMATE_MAIL_PROVIDER:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SMTP_URL: ${SMTP_URL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      AMATE_AI_PROVIDER: ollama
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:1.7b}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434/v1}
+    depends_on:
+      storage-init: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
+    healthcheck: { <<: *health, test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"] }
+  collab:
+    volumes: [ipc:/ipc:ro, ./.local/db-ca:/db-ca:ro]
+    env_file:
+      - { path: ".local/database-app.env", required: false }
+    <<: [*service, *collab]
+    stop_grace_period: 45s
+    environment:
+      <<: *db
+      PORT: 1234
+      AMATE_MODE: ${AMATE_MODE:-production}
+      AMATE_APP_LIMITS: ${AMATE_APP_LIMITS:-}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      COLLABORATION_ALLOWED_ORIGINS: *origin
+      AMATE_INTERNAL_WEB_URL: http://web:3000
+      COLLABORATION_SECRET: ${COLLABORATION_SECRET:?run make init}
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+    healthcheck: { <<: *health, test: [CMD, node, -e, "fetch('http://127.0.0.1:1234/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"] }
+  proxy:
+    <<: *service
+    image: caddy:2-alpine
+    labels: { com.amate.proxy-config: "${AMATE_PROXY_CONFIG:-}" }
+    ports: ["127.0.0.1:${APP_PORT:-3180}:8080", "127.0.0.1:${PUBLISH_PORT:-0}:8082"]
+    environment:
+      AMATE_PUBLISH_WORKSPACE: ${AMATE_PUBLISH_WORKSPACE:-}
+      AMATE_PUBLISH_HOST: ${AMATE_PUBLISH_HOST:-disabled.invalid}
+      AMATE_HOST: localhost
+      AMATE_AUTHORITY: localhost:${APP_PORT:-3180}
+      AMATE_PROTO: http
+    volumes: [./apps/connect/Caddyfile:/etc/caddy/Caddyfile:ro]
+    healthcheck: { <<: *health, test: [CMD, wget, -q, -O, /dev/null, http://proxy:8080/api/ready] }
+    depends_on: { web: { condition: service_healthy }, collab: { condition: service_healthy } }
+  maintenance:
+    <<: *service
+    image: amate-oss/collab:local
+    pull_policy: never
+    command: [node, /app/maintenance.mjs, --loop]
+    environment: { AMATE_STORAGE_SYNC: '1', AMATE_INTERNAL_WEB_URL: 'http://web:3000', CRON_SECRET: "${CRON_SECRET:?run make init}" }
+    depends_on: { web: { condition: service_healthy } }
+  blackbox:
+    profiles: [monitor]
+    <<: *service
+    image: prom/blackbox-exporter:v0.27.0
+    volumes: [./infra/selfhost/blackbox.yml:/etc/blackbox_exporter/config.yml:ro]
+  prometheus:
+    profiles: [monitor]
+    <<: *service
+    image: prom/prometheus:v3.8.1
+    volumes: [./infra/selfhost/prometheus.yml:/etc/prometheus/prometheus.yml:ro, ./infra/selfhost/alerts.yml:/etc/prometheus/amate.rules.yml:ro, metrics:/prometheus]
+    ports: ["127.0.0.1:${MONITOR_PORT:-9198}:9090"]
+  ollama:
+    <<: *service
+    profiles: [ai]
+    image: ollama/ollama:0.13.5
+    environment: { OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen3:1.7b}", OLLAMA_CONTEXT_LENGTH: "${OLLAMA_CONTEXT_LENGTH:-16384}" }
+    volumes: [models:/root/.ollama]
+    healthcheck: { <<: *health, test: [CMD, ollama, list] }
+networks:
+  applications: {}
+volumes:
+  database:
+  ipc:
+  lite:
+  cache:
+  objects:
+  mail:
+  metrics:
+  models:

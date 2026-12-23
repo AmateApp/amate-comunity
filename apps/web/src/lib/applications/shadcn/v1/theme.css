@@ -1,0 +1,71 @@
+@import "tailwindcss" source(none);
+@import "../../../../../public/brand/amate-tokens.css";
+@source "./*.tsx";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--amate-font-sans);
+  --font-mono: var(--amate-font-mono);
+  --color-background: var(--amate-background);
+  --color-foreground: var(--amate-foreground);
+  --color-primary: var(--amate-brand);
+  --color-primary-foreground: var(--amate-on-brand);
+  --color-card: var(--amate-surface);
+  --color-card-foreground: var(--amate-foreground);
+  --color-muted: var(--amate-selected);
+  --color-muted-foreground: var(--amate-muted);
+  --color-accent: var(--amate-selected);
+  --color-accent-foreground: var(--amate-accent-text);
+  --color-secondary: var(--amate-selected);
+  --color-secondary-foreground: var(--amate-foreground);
+  --color-input: var(--amate-muted);
+  --color-border: var(--amate-border-subtle);
+  --color-ring: var(--amate-focus);
+  --color-destructive: var(--amate-error);
+}
+@layer base {
+  * { border-color: var(--amate-border-subtle); }
+}
+body { font-family: var(--amate-font-sans); background: var(--amate-surface); color: var(--amate-foreground); }
+
+/* Public composition contract. Virtual source files are never scanned by Tailwind. */
+body:has(.app-layout) { margin: 0; }
+.app-layout { padding: clamp(16px, 3.5vw, 30px); font: 400 15px/1.5 var(--amate-font-sans); overflow-wrap: anywhere; }
+.app-layout h1 { font-size: clamp(21px, 4vw, 27px); letter-spacing: -.035em; line-height: 1.25; font-weight: 600; }
+.app-layout header p, .app-message, .app-fields small, .app-layout footer small { color: var(--amate-muted); }
+.app-layout header p { margin-top: 4px; }
+.app-columns { display: grid; gap: clamp(18px, 4vw, 32px); align-items: start; margin-top: 22px; }
+.app-columns > *, .app-fields { min-width: 0; }
+.app-fields, .app-results { display: grid; gap: 14px; }
+.app-fields { border: 0; padding: 0; margin: 0; }
+.app-fields legend { font-weight: 600; margin-bottom: 12px; }
+.app-fields label { font-weight: 500; }
+.app-fields label + input, .app-fields label + textarea { margin-top: 5px; }
+.app-fields input, .app-fields select, .app-fields textarea { background: var(--amate-surface); border-color: var(--amate-border-subtle); }
+.app-fields input:focus-visible, .app-fields textarea:focus-visible { border-color: var(--amate-focus); }
+.app-results { background: var(--amate-background); border-radius: 10px; padding: clamp(16px, 3vw, 24px); gap: 16px; }
+[data-theme="dark"] .app-results { background: var(--amate-selected); }
+.app-metric { display: grid; gap: 1px; font-variant-numeric: tabular-nums; }
+.app-metric span { font-size: .88rem; font-weight: 500; }
+.app-metric strong { font-size: 1.22rem; line-height: 1.3; letter-spacing: -.025em; font-weight: 600; }
+.app-metric[data-primary] { border-bottom: 1px solid var(--amate-border-subtle); padding-bottom: 12px; }
+.app-metric[data-primary] strong { font-size: clamp(1.85rem, 5vw, 2.6rem); letter-spacing: -.045em; }
+.app-message { font-size: .9rem; }
+.app-message[role="alert"] { color: var(--amate-error); }
+.app-layout footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 20px; border-top: 1px solid var(--amate-border-subtle); padding-top: 8px; }
+.app-layout footer small { font-size: .75rem; }
+.app-layout [data-slot="slider"][data-orientation="horizontal"] { min-height: 32px; }
+.app-layout [data-slot="slider-track"][data-orientation="horizontal"] { height: 4px; background: var(--amate-border-subtle); }
+.app-layout [data-slot="slider-thumb"] { background: var(--amate-surface); border: 2px solid var(--amate-brand); }
+.app-layout [data-slot="slider-thumb"]:focus-visible { outline: 2px solid var(--amate-focus); outline-offset: 3px; }
+.app-range-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.app-range-label output { padding: 2px 9px; border: 1px solid var(--amate-border-subtle); border-radius: 5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (min-width: 480px) { .app-columns:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+@media (max-width: 479px), (pointer: coarse) {
+  .app-layout :is(button, select, input:not([type=checkbox]), textarea), .app-layout [data-slot="slider"][data-orientation="horizontal"] { min-height: 44px; }
+  .app-layout input, .app-layout textarea, .app-layout select { font-size: 16px; }
+}
+.app-comparison { width: 100%; table-layout: fixed; text-align: start; font-variant-numeric: tabular-nums; }
+.app-comparison caption { text-align: start; margin-bottom: 8px; font-weight: 600; }
+.app-comparison :is(th, td) { text-align: start; padding: 6px 3px; }
+.app-comparison th { color: var(--amate-muted); border-bottom: 1px solid var(--amate-border-subtle); font-weight: 500; }

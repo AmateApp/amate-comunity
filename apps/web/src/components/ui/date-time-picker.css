@@ -1,0 +1,35 @@
+.date-time-trigger { width: 100%; min-height: 41px; justify-content: flex-start; text-align: start; }
+.date-time-trigger > svg:last-child:not(:first-child) { margin-inline-start: auto; }
+.date-time-popover {
+  z-index: 65;
+  width: max-content;
+  max-width: var(--radix-popover-content-available-width);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--ws-surface, var(--amate-surface));
+  color: var(--ws-surfaceText, var(--amate-foreground));
+  box-shadow: 0 8px 24px #0002;
+}
+.date-time-calendar {
+  --rdp-accent-color: var(--accent);
+  --rdp-accent-background-color: var(--amate-selected);
+  --rdp-day-width: 35px;
+  --rdp-day-height: 35px;
+  --rdp-day_button-width: 33px;
+  --rdp-day_button-height: 33px;
+  --rdp-day_button-border-radius: 5px;
+  --rdp-selected-border: 1px solid var(--accent);
+  --rdp-nav_button-width: 32px;
+  --rdp-nav_button-height: 32px;
+  --rdp-nav-height: 32px;
+}
+.date-time-calendar .rdp-dropdowns { justify-content: center; font-size: .9rem; }
+.date-time-calendar .rdp-dropdown_root { padding: 4px; border: 1px solid var(--border); border-radius: 5px; }
+.date-time-calendar .rdp-weekday { font-weight: 500; font-size: .82rem; }
+.date-time-calendar .rdp-day_button:hover, .date-time-calendar .rdp-selected .rdp-day_button { background: var(--rdp-accent-background-color); color: var(--amate-foreground); }
+.date-time-controls { margin-top: .5rem; border-top: 1px solid var(--border); }
+.date-time-controls .field-label { margin-top: .6rem; }
+.date-time-actions { display: flex; justify-content: flex-end; gap: .4rem; margin-top: .65rem; }

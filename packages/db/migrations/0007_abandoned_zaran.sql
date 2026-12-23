@@ -1,0 +1,2 @@
+ALTER TABLE "workspace_invitations" DROP CONSTRAINT "invitations_role_check";--> statement-breakpoint
+ALTER TABLE "workspace_invitations" ADD CONSTRAINT "invitations_role_check" CHECK ("workspace_invitations"."role" in ('admin', 'editor', 'reader', 'viewer'));

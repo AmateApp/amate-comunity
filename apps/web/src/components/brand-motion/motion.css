@@ -1,0 +1,115 @@
+/* Amate motion v1.0. Geometry stays visible and still without this stylesheet. */
+.am-motion-logo,
+.am-motion-agent {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.am-motion-part {
+  opacity: 1;
+}
+
+.am-motion-agent-eyes-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.am-motion-logo[data-motion="enter"] .am-motion-logo-disc {
+  animation: am-motion-disc-enter 900ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.am-motion-logo[data-motion="enter"] .am-motion-logo-ring {
+  animation: am-motion-ring-enter 900ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.am-motion-logo[data-motion="enter"] .am-motion-logo-wordmark {
+  animation: am-motion-word-enter 700ms 120ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.am-motion-logo[data-motion="loading"] .am-motion-logo-disc {
+  animation: am-motion-disc-breathe 2400ms ease-in-out infinite;
+}
+
+.am-motion-logo[data-motion="loading"] .am-motion-logo-ring {
+  animation: am-motion-ring-breathe 2400ms ease-in-out infinite;
+}
+
+.am-motion-agent[data-motion="hello"] .am-motion-agent-eyes-blink {
+  animation: am-motion-hello 700ms ease-in-out both;
+}
+
+.am-motion-agent[data-motion="working"] .am-motion-agent-eyes-position {
+  animation: am-motion-look 3200ms ease-in-out infinite;
+}
+
+.am-motion-agent[data-motion="working"] .am-motion-agent-eyes-blink {
+  animation: am-motion-work-blink 3200ms ease-in-out infinite;
+}
+
+.am-motion-agent[data-motion="success"] .am-motion-agent-body {
+  animation: am-motion-nod 480ms cubic-bezier(.4, 0, .2, 1) both;
+}
+
+@keyframes am-motion-disc-enter {
+  0% { transform: translate(-8px, 8px); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes am-motion-ring-enter {
+  0% { transform: translate(8px, -8px); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes am-motion-word-enter {
+  from { transform: translateY(4px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes am-motion-disc-breathe {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-2px, 2px); }
+}
+
+@keyframes am-motion-ring-breathe {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -2px); }
+}
+
+@keyframes am-motion-hello {
+  0%, 12%, 36%, 100% { transform: scaleY(1); }
+  24% { transform: scaleY(.15); }
+}
+
+@keyframes am-motion-look {
+  0%, 14%, 60%, 100% { transform: translateX(0); }
+  26% { transform: translateX(-1.25px); }
+  46% { transform: translateX(1.25px); }
+}
+
+@keyframes am-motion-work-blink {
+  0%, 75%, 84%, 100% { transform: scaleY(1); }
+  79% { transform: scaleY(.15); }
+}
+
+@keyframes am-motion-nod {
+  0%, 70%, 100% { transform: translateY(0); }
+  34% { transform: translateY(2px); }
+}
+
+.am-motion-logo[data-paused="true"] .am-motion-part,
+.am-motion-agent[data-paused="true"] .am-motion-part {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-motion-logo .am-motion-part,
+  .am-motion-agent .am-motion-part {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

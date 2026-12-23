@@ -1,0 +1,510 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792436087889,
+      "tag": "0000_rapid_george_stacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792436357057,
+      "tag": "0001_green_hydra",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792436801658,
+      "tag": "0002_bent_manta",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792448029753,
+      "tag": "0003_swift_sleeper",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792539615907,
+      "tag": "0004_clever_cardiac",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794148556156,
+      "tag": "0005_magenta_skin",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794170538845,
+      "tag": "0006_purple_nomad",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794268394460,
+      "tag": "0007_abandoned_zaran",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794277142412,
+      "tag": "0008_sleepy_aqueduct",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794316232325,
+      "tag": "0009_lame_orphan",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794332068681,
+      "tag": "0010_quiet_nightshade",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794403789530,
+      "tag": "0011_red_puppet_master",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794408215699,
+      "tag": "0012_typical_sharon_ventura",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794600862439,
+      "tag": "0013_complex_hitman",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795191761203,
+      "tag": "0014_support_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795217197474,
+      "tag": "0015_agent_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795275923981,
+      "tag": "0016_navigation_labels",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795366448841,
+      "tag": "0017_support_incidents",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795368338617,
+      "tag": "0018_support_analytics",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795368717032,
+      "tag": "0019_support_git_issues",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795447346413,
+      "tag": "0020_public_comments_account_mfa",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795451901797,
+      "tag": "0021_support_mail_channel",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795473285741,
+      "tag": "0022_agent_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795475038226,
+      "tag": "0023_mcp_workflow_authors",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795476240439,
+      "tag": "0024_workflow_ticket_nodes",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795477373163,
+      "tag": "0025_connector_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795477713481,
+      "tag": "0026_connector_resources",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795478448269,
+      "tag": "0027_connector_oauth_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795479923634,
+      "tag": "0028_slack_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795574190361,
+      "tag": "0029_workspace_scriba",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795807531327,
+      "tag": "0030_document_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795826595508,
+      "tag": "0031_scriba_personal_models",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795831009434,
+      "tag": "0032_scriba_memory_and_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795879353586,
+      "tag": "0033_sidebar_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795881770039,
+      "tag": "0034_scriba_step_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795885659503,
+      "tag": "0035_database_formats_and_thread_titles",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796048892121,
+      "tag": "0036_retire_workflows_and_channels",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796064745610,
+      "tag": "0037_sidebar_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796065386920,
+      "tag": "0038_sidebar_placement",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796078764556,
+      "tag": "0039_scriba_exchanges",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796079748280,
+      "tag": "0040_scriba_linked_devices",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796151801465,
+      "tag": "0041_scriba_attachments",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796168035428,
+      "tag": "0042_notion_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796239052085,
+      "tag": "0043_scriba_session_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796328214789,
+      "tag": "0044_scriba_conversation_memory",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796329291693,
+      "tag": "0045_document_applications",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796401455795,
+      "tag": "0046_companion_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796418191236,
+      "tag": "0047_task_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796420773972,
+      "tag": "0048_task_detail_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796421239659,
+      "tag": "0049_workspace_task_options",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796422373656,
+      "tag": "0050_task_tags",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796428341569,
+      "tag": "0051_workspace_invite_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796489120928,
+      "tag": "0052_workspace_home_releases_templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796489740786,
+      "tag": "0053_template_media_origins",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796499032329,
+      "tag": "0054_sidebar_pins",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796571527750,
+      "tag": "0055_notification_origins",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796670753783,
+      "tag": "0056_scriba_stop_request",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796705869905,
+      "tag": "0057_document_asset_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796958364866,
+      "tag": "0058_workspace_skills",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796959507008,
+      "tag": "0059_skill_template_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797106095770,
+      "tag": "0060_agent_collaboration",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797266700237,
+      "tag": "0061_pixel_avatars_and_reactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1797361675753,
+      "tag": "0062_amber_weekly_allowances",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797438016419,
+      "tag": "0063_document_highlights",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797438695867,
+      "tag": "0064_highlight_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797443381382,
+      "tag": "0065_temporal_memory",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798036373867,
+      "tag": "0066_community_enterprise",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798036517308,
+      "tag": "0067_workspace_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1798039693589,
+      "tag": "0068_server_mail",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1798039888743,
+      "tag": "0069_notification_mail_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1798049800610,
+      "tag": "0070_community_publish",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1798054538389,
+      "tag": "0071_operator_resource_limits",
+      "breakpoints": true
+    }
+  ]
+}

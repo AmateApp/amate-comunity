@@ -1,0 +1,12 @@
+/target/
+/gen/schemas/
+/gen/android/.gradle/
+/gen/android/local.properties
+/gen/android/**/build/
+/gen/apple/build/
+/gen/apple/Pods/
+**/xcuserdata/
+*.p12
+*.mobileprovision
+*.jks
+*.keystore

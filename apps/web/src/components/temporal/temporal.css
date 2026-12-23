@@ -1,0 +1,36 @@
+.dialog-overlay:has(+ .temporal-confirm) { z-index: 52; }
+.dialog-content.temporal-confirm { max-width: 560px; z-index: 53; }
+.history-dialog [data-slot=tabs-content] { padding-top: 10px; }
+.temporal { font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.temporal :is(label, small) { display: block; font-size: 12px; }
+.temporal label { margin: 12px 0 4px; font-weight: 550; min-width: 0; }
+.temporal small, .temporal summary { color: var(--muted-text); }
+.temporal .input { margin-top: 5px; display: block; min-width: 0; font-weight: 400; }
+.temporal .temporal-quote { resize: vertical; line-height: 1.55; }
+.temporal blockquote { margin: 8px 0; padding: 3px 12px; border-left: 2px solid var(--border); white-space: pre-wrap; max-height: 150px; overflow: auto; }
+.temporal p { margin: 9px 0; }
+.temporal .temporal-check, .temporal-actions, .temporal-row, .temporal .text-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.temporal-row { justify-content: space-between; }
+.temporal-actions { margin-top: 8px; }
+.temporal-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.temporal-preview, .temporal-proof { display: grid; margin-top: 14px; padding: 14px; background: var(--amate-background); border: 1px solid var(--border); border-radius: 8px; }
+.temporal-preview span { color: var(--muted-text); }
+.temporal-options { padding: 10px 0; }
+.temporal summary { cursor: pointer; }
+.temporal-layout { display: grid; grid-template-columns: minmax(140px, 30%) minmax(0, 1fr); gap: 22px; margin-top: 20px; }
+.temporal-topics, .temporal-picker { max-height: 380px; overflow-y: auto; }
+.temporal-picker { max-height: 210px; }
+.temporal-topics > button, .temporal-picker > button { display: grid; gap: 3px; width: 100%; text-align: left; padding: 11px 12px; border-radius: 7px; }
+.temporal-topics > button:hover, .temporal-picker > button:hover, .temporal-topics > button[aria-pressed=true] { background: var(--amate-background); }
+.temporal-topics > button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--border); }
+.temporal-line { padding: 0; list-style: none; margin: 18px 0 0 6px; }
+.temporal-line li { position: relative; padding: 0 0 22px 19px; border-left: 1px solid var(--border); }
+.temporal-line li::before { position: absolute; left: -6px; top: 3px; border: 1px solid var(--muted-text); background: var(--amate-surface); width: 11px; height: 11px; border-radius: 50%; content: ""; }
+.temporal-line [data-current]::before { background: var(--amate-foreground); border-color: var(--amate-foreground); }
+.temporal .form-error .button { margin-left: 6px; }
+@media (max-width: 620px) {
+  .temporal-layout, .temporal-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .temporal-topics { max-height: 150px; margin-bottom: 16px; }
+  .temporal .button { min-height: 38px; white-space: normal; height: auto; }
+  .temporal .input { font-size: 16px; }
+}

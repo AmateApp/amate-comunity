@@ -1,0 +1,63 @@
+.setup-options, .setup-options fieldset, .setup-details { display: grid; gap: 16px; min-width: 0; }
+.setup-options fieldset { padding: 0; margin: 0; border: 0; }
+.setup-options-list {
+  background: var(--amate-surface);
+  border: 1px solid var(--amate-border-subtle);
+  border-radius: 12px;
+  padding-inline: 16px;
+}
+.setup-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 16px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.setup-option + .setup-option { border-top: 1px solid var(--amate-border-subtle); }
+.setup-option:has(:focus-visible) { outline: 2px solid var(--amate-focus); outline-offset: 3px; border-radius: 4px; }
+.setup-option svg, .setup-option input { flex: none; }
+.setup-option span { flex: 1; }
+.setup-option input { width: 16px; height: 16px; accent-color: var(--amate-foreground); }
+.setup-option small { display: block; margin-top: 3px; }
+.setup-option small, .setup-details p, .setup-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--amate-muted);
+  text-wrap: pretty;
+}
+.setup-details { gap: 12px; font-size: 13px; }
+.setup-details label { display: grid; gap: 6px; min-width: 0; }
+.setup-details .input { width: 100%; min-width: 0; font-size: 14px; }
+.setup-details code, .setup-command code { font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+.setup-command { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.setup-command code { flex: 1 1 200px; }
+.setup-columns { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
+.setup-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.companion-welcome .setup-actions > .button { width: 100%; min-height: 44px; }
+.setup-back { display: inline-flex; align-items: center; gap: 7px; justify-self: start; color: var(--amate-muted); font-size: 13px; }
+.settings-content .setup-options { margin-top: 22px; }
+.settings-content .setup-feedback { margin: 14px 16px 24px; font-size: 14px; color: var(--amate-success); }
+.settings-card > .setup-command { padding-block: 12px; border-top: 1px solid var(--settings-line); }
+.settings-content .setup-options .setup-details {
+  border: 1px solid var(--settings-line);
+  border-radius: 11px;
+  background: var(--amate-surface);
+  padding: 16px;
+}
+@media (max-width: 520px) {
+  .settings-content:is([data-section="mail"], [data-section="storage"], [data-section="connect"], [data-section="plan"]) .settings-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .settings-content:is([data-section="mail"], [data-section="storage"], [data-section="connect"], [data-section="plan"]) .settings-control {
+    max-width: 100%;
+  }
+  .setup-actions .button, .settings-card > .setup-command .button { min-height: 42px; }
+}
+@media (max-width: 460px) {
+  .setup-columns { grid-template-columns: 1fr; }
+  .setup-option { gap: 10px; }
+  .setup-details .input { font-size: 16px; }
+}

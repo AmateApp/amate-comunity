@@ -1,0 +1,25 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	default_sni {$LAN_IP}
+}
+
+https://{$LAN_IP}:8443, https://:8443 {
+	tls internal
+	# Only the socket peer counts. Never trust a client-supplied forwarding header.
+	@outside not remote_ip 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+	respond @outside 403
+	@wrong expression `{http.request.hostport} != "{$LAN_IP}" && {http.request.hostport} != "{$LAN_IP}:443"`
+	respond @wrong 421
+	reverse_proxy proxy:8080 {
+		header_up Host {$LAN_IP}
+		header_up -Forwarded
+		header_up -X-Real-IP
+		header_up X-Forwarded-Proto https
+	}
+}
+
+http://127.0.0.1:8081 {
+	respond /ready "ok"
+}

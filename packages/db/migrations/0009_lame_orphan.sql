@@ -1,0 +1,2 @@
+DROP INDEX "knowledge_chunks_search_idx";--> statement-breakpoint
+CREATE INDEX "knowledge_chunks_text_idx" ON "knowledge_chunks" USING gin (to_tsvector('simple', translate(lower("heading_path" || ' ' || "content"), 'áàâäãåéèêëíìîïóòôöõúùûüñçý', 'aaaaaaeeeeiiiiooooouuuuncy')));

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx", "baseUrl": ".",
+    "paths": { "@/*": ["apps/web/src/*"], "@amate/db": ["packages/db/src/index.ts"], "@amate/db/avatar": ["packages/db/src/avatar.ts"], "@amate/db/roles": ["packages/db/src/roles.ts"], "@amate/editor": ["packages/editor/src/index.ts"] }
+  },
+  "include": ["scripts/**/*.ts", "tests/**/*.ts", "*.config.ts"],
+  "exclude": ["node_modules", "apps/web/.next"]
+}

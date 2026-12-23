@@ -1,0 +1,1 @@
+CREATE INDEX "document_tasks_detail_page_idx" ON "document_tasks" USING btree ("detail_document_id") WHERE "document_tasks"."detail_document_id" is not null and "document_tasks"."deleted_at" is null;

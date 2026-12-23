@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="{{language}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F2F0E9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#20211F" media="(prefers-color-scheme: dark)">
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="{{locale}}">
+    <meta property="og:title" content="{{title}}">
+    <meta property="og:description" content="{{socialDescription}}">
+    <link vite-ignore rel="alternate" hreflang="es" href="/">
+    <link vite-ignore rel="alternate" hreflang="en" href="/en/">
+    <link rel="icon" href="../../apps/web/src/app/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../web/public/brand/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./src/style.css">
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body id="inicio">
+    <a class="skip-link" href="#contenido">{{skip}}</a>
+
+    <header class="container site-header">
+      <a class="wordmark" href="#inicio" aria-label="{{home}}"></a>
+      <nav class="site-nav" id="site-nav" aria-label="{{navigation}}">
+        <a href="#espacio">{{workspace}}</a>
+        <a href="#companero">Amber</a>
+        <a href="#miniapps">{{apps}}</a>
+        <a href="#install">{{pricing}}</a>
+        <a href="#preguntas">{{questions}}</a>
+        <a class="language-link" lang="{{otherLanguage}}" hreflang="{{otherLanguage}}" href="{{otherPath}}">{{otherName}}</a>
+      </nav>
+      <a class="button button-small header-cta" href="https://github.com/AmateApp/amate-comunity">{{open}}
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="{{openMenu}}" aria-controls="site-nav" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main id="contenido">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy container">
+          <div class="hero-heading">
+            <h1 id="hero-title">
+              <span><mark class="ink-lucia" aria-describedby="hero-human">{{heroTeam}}</mark></span>
+              <span><mark class="ink-claude" aria-describedby="hero-agent">{{heroPage}}</mark></span>
+            </h1>
+            <span id="hero-human" class="hero-author ink-lucia">Lucía</span>
+            <span id="hero-agent" class="hero-author ink-claude">{{heroAgent}}</span>
+          </div>
+          <p>{{intro}}</p>
+          <div class="hero-actions">
+            <a class="button" href="#install">{{signUp}}
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+            </a>
+            <a class="text-link" href="#espacio">{{explore}}
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="container tour" id="espacio" aria-label="{{tour}}">
+        <div id="recorrido">
+          <div class="tour-tabs interactive" role="tablist" aria-label="{{tabs}}">
+            <button id="tab-proyectos" role="tab" type="button" aria-selected="true" aria-controls="tour-panel" data-scene="proyectos">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8v8m4-8v4m4-4v6"/></svg>{{projects}}
+            </button>
+            <button id="tab-agentes" role="tab" type="button" aria-selected="false" aria-controls="tour-panel" data-scene="agentes" tabindex="-1">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7l-4 3V5a2 2 0 0 1 2-2zM8 17v1a1 1 0 0 0 1 1h8l4 3V9"/><path d="M7 8h6"/></svg>{{agents}}
+            </button>
+            <button id="tab-amber" role="tab" type="button" aria-selected="false" aria-controls="tour-panel" data-scene="amber" tabindex="-1">
+              <span class="agent-mark" aria-hidden="true"></span>Amber
+            </button>
+            <button id="tab-miniapps" role="tab" type="button" aria-selected="false" aria-controls="tour-panel" data-scene="miniapps" tabindex="-1">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>{{miniAppsTab}}
+            </button>
+          </div>
+          <div id="tour-panel" role="tabpanel" aria-labelledby="tab-proyectos" aria-describedby="scene-caption">
+            <p class="tour-view-label" data-for-scene="amber" hidden>{{omarAmber}}</p>
+            <div class="screen">
+              <!-- project-preview -->
+              <picture hidden>
+                <source data-variant="mobile-dark" media="(max-width: 680px) and (prefers-color-scheme: dark)" width="780" height="1404">
+                <source data-variant="mobile-light" media="(max-width: 680px)" width="780" height="1404">
+                <source data-variant="desktop-dark" media="(prefers-color-scheme: dark)" width="2480" height="1480">
+                <img width="2480" height="1480" alt="">
+              </picture>
+              <section class="amber-review" id="amber-review" aria-label="{{amberReviewTitle}}" hidden>
+                <header class="amber-review-heading">
+                  <span class="amber-review-mark" aria-hidden="true"><span class="agent-mark"></span></span>
+                  <h3>Amber</h3>
+                </header>
+                <div class="amber-review-toolbar">
+                  <button type="button" data-back-to-amber aria-label="{{amberBackToChat}}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>
+                  </button>
+                  <strong>Sofía</strong>
+                </div>
+                <div class="amber-review-body">
+                  <div class="amber-review-context"><span role="status">{{amberReviewStatus}}</span><span>{{projectPilot}}</span></div>
+                  <div class="amber-review-messages" role="log" aria-live="polite">
+                    <article class="amber-review-message">
+                      <small>Sofía · {{amberProposalType}}</small>
+                      <p>{{amberProposalText}}</p>
+                      <details>
+                        <summary>{{amberViewChanges}}</summary>
+                        <strong>{{amberBefore}}</strong>
+                        <p>{{amberPlanBefore}}</p>
+                        <strong>{{amberAfter}}</strong>
+                        <p>{{amberPlanAfter}}</p>
+                      </details>
+                    </article>
+                  </div>
+                  <p class="amber-review-prompt"><span class="agent-mark" aria-hidden="true"></span> {{amberReviewPrompt}}</p>
+                  <form class="amber-review-reply">
+                    <div class="amber-review-actions">
+                      <button type="submit" data-status="{{amberApplied}}" data-event="{{amberAccepted}}">{{amberApprove}}</button>
+                      <button type="submit" data-status="{{amberChangesRequested}}" data-event="{{amberChangesRequested}}">{{amberRequestChanges}}</button>
+                      <button type="submit" data-status="{{amberRejected}}" data-event="{{amberRejected}}">{{amberReject}}</button>
+                    </div>
+                    <label>{{amberReplyReason}}<textarea name="reply" rows="2" maxlength="4000"></textarea></label>
+                    <button type="submit" data-reply disabled>{{amberReply}}</button>
+                  </form>
+                </div>
+              </section>
+              <button class="expand-screen interactive" type="button" aria-label="{{expand}}" title="{{expand}}" aria-haspopup="dialog">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+              </button>
+              <div class="screen-links interactive" role="group" aria-label="{{hotspots}}"></div>
+            </div>
+          </div>
+          <p class="tour-caption" id="scene-caption" aria-live="polite" aria-atomic="true">{{projectCaption}}</p>
+          <a class="text-link tour-detail" data-for-scene="miniapps" href="#miniapps" hidden>{{tryMiniApp}}
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>
+          </a>
+          <button class="text-link tour-detail" type="button" data-for-scene="agentes" data-preview="edicion" aria-haspopup="dialog" hidden>{{readEdit}}
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </button>
+          <div class="tour-links" data-for-scene="amber" hidden>
+            <button class="text-link tour-detail" type="button" data-review-amber aria-controls="amber-review" aria-expanded="false">{{readProposal}}
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+            </button>
+            <button class="text-link tour-detail" type="button" data-preview="intercambio" aria-haspopup="dialog">{{readAmberExchange}}
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="container feature files" id="documentos" aria-labelledby="files-title">
+        <div class="feature-copy">
+          <p class="eyebrow">{{filesLabel}}</p>
+          <h2 id="files-title">{{filesTitle}} <span>{{filesSubtitle}}</span></h2>
+          <p>{{filesIntro}}</p>
+          <p>{{filesRoles}}</p>
+          <p>{{filesAgents}}</p>
+        </div>
+        <div class="file-example" role="group" aria-labelledby="access-title">
+          <div class="file-space"><strong><span>S</span> Senda Digital</strong><small>{{workspaceLabel}}</small></div>
+          <h3 id="access-title">{{accessTitle}}</h3>
+          <p class="file-hint">{{accessHint}}</p>
+          <ul>
+            <li><button type="button" class="file-row document" aria-pressed="false" aria-controls="access-manual">{{projectManual}}<span>{{roleViewer}}</span></button></li>
+            <li><button type="button" class="file-row" aria-pressed="true" aria-controls="access-projects">{{projects}}<span>{{roleReader}}</span></button>
+              <ul>
+                <li><button type="button" class="file-row document" aria-pressed="false" aria-controls="access-interviews">{{projectInterviews}}<span>{{roleReader}}</span></button></li>
+                <li><button type="button" class="file-row document" aria-pressed="false" aria-controls="access-pilot">{{projectPilot}}<span>{{roleEditor}}</span></button></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="file-access">
+            <div class="file-people">
+              <img src="./src/avatars/omar.webp" alt="" width="32" height="32" loading="lazy">
+              <img src="./src/avatars/muse.svg" alt="" width="32" height="32" loading="lazy">
+              <strong>{{accessPeople}}</strong>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <p id="access-manual" hidden>{{accessManual}}</p>
+              <p id="access-projects">{{accessProjects}}</p>
+              <p id="access-interviews" hidden>{{accessInterviews}}</p>
+              <p id="access-pilot" hidden>{{accessPilot}}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container feature companion" id="companero" aria-labelledby="companion-title">
+        <div class="feature-copy">
+          <p class="eyebrow">{{meet}}</p>
+          <h2 id="companion-title">{{exchangeTitle}}</h2>
+          <p>{{exchangeIntro}}</p>
+          <p>{{exchangeReview}}</p>
+          <button class="text-link interactive" type="button" data-preview="intercambio" aria-haspopup="dialog">{{exchangeLink}}
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </button>
+        </div>
+        <div class="exchange" aria-label="{{exchangeDemo}}" role="group">
+          <div class="exchange-people" aria-hidden="true">
+            <div><span class="agent-mark"></span>{{sofiaAmber}}</div>
+            <svg viewBox="0 0 200 72" fill="none">
+              <path d="M5 36C45 -34 155 106 195 36" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 6"/>
+              <circle cx="5" cy="36" r="6" fill="currentColor"/>
+            </svg>
+            <div><span class="agent-mark"></span>{{omarAmber}}</div>
+          </div>
+          <div class="exchange-example">
+            <div aria-live="polite" aria-atomic="true">
+              <p class="exchange-label">{{pilot}}</p>
+              <p class="exchange-text">{{pilotRequest}}</p>
+            </div>
+            <button class="button button-small interactive" id="exchange-next" type="button">{{pilotAction}}</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="container feature miniapps" id="miniapps" aria-labelledby="apps-title">
+        <div class="feature-copy">
+          <p class="eyebrow">{{sharedApps}}</p>
+          <h2 id="apps-title">{{fromQuestion}} <span>{{toApp}}</span></h2>
+          <p>{{appIntro}}</p>
+          <p>{{appEnrich}}</p>
+        </div>
+        <div class="priority-showcase">
+          <div class="priority-app" role="group" aria-labelledby="priority-title">
+            <header class="priority-heading">
+              <div><p>{{projectPilot}}</p><h3 id="priority-title">{{priorityTitle}}</h3></div>
+              <button class="priority-reset interactive" type="button" disabled>{{priorityReset}}</button>
+            </header>
+            <p class="priority-instructions interactive">{{priorityInstructions}}</p>
+            <div class="priority-matrix">
+              <p class="priority-axis priority-effort-low" id="priority-effort-low">{{priorityEffortLow}}</p>
+              <p class="priority-axis priority-effort-high" id="priority-effort-high">{{priorityEffortHigh}}</p>
+              <p class="priority-axis priority-impact-high" id="priority-impact-high">{{priorityImpactHigh}}</p>
+              <p class="priority-axis priority-impact-low" id="priority-impact-low">{{priorityImpactLow}}</p>
+              <section class="priority-zone" data-priority-zone="now" aria-labelledby="priority-now">
+                <h4 id="priority-now" data-count="2"><button type="button" aria-describedby="priority-impact-high priority-effort-low" disabled>{{priorityNow}}</button></h4>
+                <ul>
+                  <li><button type="button" class="priority-card" aria-pressed="false" disabled>{{projectPayments}}</button></li>
+                  <li><button type="button" class="priority-card" aria-pressed="false" disabled>{{priorityValidate}}</button></li>
+                </ul>
+              </section>
+              <section class="priority-zone" data-priority-zone="plan" aria-labelledby="priority-plan">
+                <h4 id="priority-plan" data-count="2"><button type="button" aria-describedby="priority-impact-high priority-effort-high" disabled>{{priorityPlan}}</button></h4>
+                <ul>
+                  <li><button type="button" class="priority-card" aria-pressed="false" disabled>{{priorityMigrate}}</button></li>
+                  <li><button type="button" class="priority-card" aria-pressed="false" disabled>{{priorityAutomate}}</button></li>
+                </ul>
+              </section>
+              <section class="priority-zone" data-priority-zone="later" aria-labelledby="priority-later">
+                <h4 id="priority-later" data-count="1"><button type="button" aria-describedby="priority-impact-low priority-effort-low" disabled>{{priorityLater}}</button></h4>
+                <ul>
+                  <li><button type="button" class="priority-card" aria-pressed="false" disabled>{{priorityPolish}}</button></li>
+                </ul>
+              </section>
+              <section class="priority-zone" data-priority-zone="skip" aria-labelledby="priority-skip">
+                <h4 id="priority-skip" data-count="1"><button type="button" aria-describedby="priority-impact-low priority-effort-high" disabled>{{prioritySkip}}</button></h4>
+                <ul>
+                  <li><button type="button" class="priority-card" aria-pressed="false" disabled>{{priorityRedesign}}</button></li>
+                </ul>
+              </section>
+            </div>
+            <footer class="priority-summary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-12h-7z"/></svg>
+              <p><span>{{priorityNext}}</span><strong>{{projectPayments}}</strong></p>
+              <span class="priority-status" role="status"></span>
+            </footer>
+          </div>
+          <aside class="miniapps-example"><p>{{appExample}}</p></aside>
+        </div>
+      </section>
+
+      <section class="container knowledge" id="conocimiento" aria-labelledby="knowledge-title">
+        <p class="eyebrow">{{knowledge}}</p>
+        <h2 id="knowledge-title">{{ideas}}<br><span>{{follow}}</span></h2>
+        <div class="features">
+          <article>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="24" cy="24" r="5"/><path d="M13 8h4a7 7 0 0 1 7 7v4M8 13v4a7 7 0 0 0 7 7h4"/></svg>
+            <h3>{{connected}}</h3>
+            <p>{{knowledgeText}}</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9V6q0-2 2-2h7l3 4h12q2 0 2 2v15q0 2-2 2H5q-2 0-2-2zM11 14l-4 4 4 4m10-8 4 4-4 4m-6 1 2-10"/></svg>
+            <h3>{{skillsTitle}}</h3>
+            <p>{{skillsIntro}} <span lang="en">skills</span>{{skillsText}}</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="5" width="24" height="23" rx="3"/><path d="M10 3v5m12-5v5M4 12h24m-17 7 3 3 7-7"/></svg>
+            <h3>{{tasksTitle}}</h3>
+            <p>{{tasksText}}</p>
+            <button class="text-link interactive" type="button" data-preview="tareas" aria-haspopup="dialog">{{tasksLink}}
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <aside class="container devices" aria-labelledby="devices-title">
+        <svg class="icon" viewBox="0 0 64 48" aria-hidden="true"><path d="M37 34H8V8q0-3 3-3h38q3 0 3 3v3M2 34h35m0 6H9q-5 0-7-6"/><rect x="42" y="16" width="19" height="29" rx="3"/><path d="M49 40h5"/></svg>
+        <div>
+          <h2 id="devices-title">{{syncTitle}}</h2>
+          <p>{{syncText}}</p>
+        </div>
+        <div class="coming"><p class="eyebrow">{{soon}}</p><p>{{mac}}<br>{{phones}}</p></div>
+      </aside>
+
+      <section class="container self-host" id="install" aria-labelledby="install-title">
+        <div class="feature-copy">
+          <p class="eyebrow">Amate Server · Apache 2.0</p>
+          <h2 id="install-title">{{installTitle}}</h2>
+          <p>{{installIntro}}</p>
+          <a class="text-link" href="https://github.com/AmateApp/amate-comunity#installation">{{installGuide}} ↗</a>
+        </div>
+        <div class="terminal">
+          <div><span>Terminal</span><button type="button" id="copy-install" data-done="{{copied}}">{{copy}}</button></div>
+          <pre><code id="commands">git clone https://github.com/AmateApp/amate-comunity.git
+cd amate-comunity
+make server</code></pre>
+        </div>
+      </section>
+      <section class="container server-notes">
+        <article><h3>Knowledge Engine</h3><p>{{engine}}</p></article>
+        <article><h3>Amate Connect</h3><p>{{connectNetwork}}</p></article>
+        <article><h3>Amate Publish</h3><p>{{publishPage}}</p></article>
+      </section>
+      <aside class="container contribute"><div><h2>{{contribute}}</h2><p>{{devIntro}}</p></div>
+        <a class="text-link" href="https://github.com/AmateApp/amate-comunity/blob/main/CONTRIBUTING.md">{{contributionGuide}} ↗</a>
+      </aside>
+      <section class="container faq" id="preguntas" aria-labelledby="faq-title">
+        <h2 id="faq-title">{{faq}}</h2>
+        <div class="faq-list">
+          <details><summary>{{spacesQuestion}}</summary><p>{{spacesAnswer}}</p></details>
+          <details><summary>{{withoutQuestion}}</summary><p>{{withoutAnswer}}</p></details>
+          <details><summary>{{connectQuestion}}</summary><p>{{connectAnswer}}</p></details>
+          <details><summary>{{privacyQuestion}}</summary><p>{{privacyAnswer}}</p></details>
+          <details><summary>{{inferenceQ}}</summary><p>{{inferenceA}}</p></details>
+          <details><summary>{{publishQ}}</summary><p>{{publishA}}</p></details>
+          <details><summary>{{freeQuestion}}</summary><p>{{freeAnswer}} <a href="#install">{{compare}}</a></p></details>
+          <details><summary>{{publishQuestion}}</summary><p>{{publishAnswer}}</p></details>
+        </div>
+      </section>
+
+      <section class="container closing" aria-labelledby="closing-title">
+        <span class="symbol" aria-hidden="true"></span>
+        <h2 id="closing-title">{{closing}}</h2>
+        <a class="button" href="#install">{{signUp}}
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+        </a>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="wordmark" href="#inicio" aria-label="{{footerHome}}"></a>
+        <p>{{footer}}</p>
+        <a class="footer-link" href="#inicio">{{top}}</a>
+      </div>
+    </footer>
+
+    <dialog class="lightbox" aria-labelledby="lightbox-title">
+      <div class="lightbox-bar">
+        <h2 id="lightbox-title">{{portal}}</h2>
+        <form method="dialog">
+          <button id="zoom" type="button" aria-label="{{zoom}}" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg>
+          </button>
+          <button type="submit" aria-label="{{close}}" autofocus>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+          </button>
+        </form>
+      </div>
+      <div class="lightbox-screen" role="region" aria-label="{{enlarged}}" tabindex="0"></div>
+    </dialog>
+  </body>
+</html>

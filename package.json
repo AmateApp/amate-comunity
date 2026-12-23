@@ -1,0 +1,59 @@
+{
+  "name": "amate",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.30.2",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "yjs": "13.6.33",
+      "drizzle-orm": "0.45.2",
+      "vitest": "4.1.12",
+      "esbuild": "0.28.2"
+    }
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @amate/web --filter @amate/collab --filter @amate/app-runtime dev",
+    "build": "pnpm --filter @amate/web --filter @amate/landing run build",
+    "brand:icons": "node --import tsx scripts/generate-brand-icons.ts && node --import tsx apps/web/scripts/build-offline.ts",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test",
+    "test:scriba": "AMATE_SCRIBA_RUNTIME=codex-local playwright test --config playwright.local.config.ts tests/e2e/scriba.spec.ts",
+    "db:generate": "pnpm --filter @amate/db generate",
+    "db:migrate": "pnpm --filter @amate/db migrate",
+    "db:prune-snapshots": "pnpm --filter @amate/db prune-snapshots",
+    "db:local": "make db-local",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "dev:landing": "pnpm --filter @amate/landing dev",
+    "build:web": "pnpm --filter @amate/web build",
+    "build:landing": "pnpm --filter @amate/landing build",
+    "android": "pnpm --filter @amate/mobile android",
+    "ios": "pnpm --filter @amate/mobile ios"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "@eslint/js": "^9.39.0",
+    "@hocuspocus/provider": "4.7.1",
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.18.0",
+    "@types/pg": "8.23.1",
+    "dotenv": "^17.2.3",
+    "drizzle-orm": "0.45.2",
+    "embedded-postgres": "18.4.0-beta.17",
+    "eslint": "^9.39.0",
+    "jose": "6.2.3",
+    "pg": "8.23.1",
+    "sharp": "0.35.5",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "4.1.12",
+    "yjs": "13.6.33"
+  }
+}

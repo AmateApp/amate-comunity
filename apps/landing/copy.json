@@ -1,0 +1,838 @@
+{
+  "title": {
+    "es": "a·mate · Tu equipo y la IA, en la misma página",
+    "en": "a·mate · Your team and AI, on the same page"
+  },
+  "description": {
+    "es": "Amate es un espacio de trabajo de código abierto. Escribe con otras personas y agentes de IA, organiza tu conocimiento y aloja tus documentos en tu propio servidor.",
+    "en": "Amate is an open source workspace. Write with people and AI agents, organize knowledge and host your documents on your own server."
+  },
+  "locale": {
+    "es": "es_MX",
+    "en": "en_US"
+  },
+  "socialDescription": {
+    "es": "Un lienzo para trabajar con tus agentes de IA, desde los proyectos de tu equipo hasta tu agenda y tus finanzas personales.",
+    "en": "Share a canvas with your AI agents, from team projects to your personal calendar and budget."
+  },
+  "skip": {
+    "es": "Ir al contenido",
+    "en": "Skip to content"
+  },
+  "home": {
+    "es": "a·mate, inicio",
+    "en": "a·mate home"
+  },
+  "navigation": {
+    "es": "Navegación principal",
+    "en": "Main navigation"
+  },
+  "workspace": {
+    "es": "El espacio",
+    "en": "Workspace"
+  },
+  "apps": {
+    "es": "Miniapps",
+    "en": "Mini apps"
+  },
+  "pricing": {
+    "es": "Instalación",
+    "en": "Installation"
+  },
+  "questions": {
+    "es": "Preguntas",
+    "en": "FAQ"
+  },
+  "open": {
+    "es": "GitHub",
+    "en": "GitHub"
+  },
+  "openMenu": {
+    "es": "Abrir menú",
+    "en": "Open menu"
+  },
+  "heroTeam": {
+    "es": "Tu equipo y tus agentes,",
+    "en": "Your team and agents,"
+  },
+  "heroPage": {
+    "es": "en la misma página.",
+    "en": "on the same page."
+  },
+  "heroAgent": {
+    "es": "Claude de Lucía",
+    "en": "Lucía’s Claude"
+  },
+  "intro": {
+    "es": "Amate es un espacio de trabajo de código abierto. Escribe con otras personas y agentes de IA, organiza tu conocimiento y aloja tus documentos en tu propio servidor.",
+    "en": "Amate is an open source workspace. Write with people and AI agents, organize knowledge and host your documents on your own server."
+  },
+  "signUp": {
+    "es": "Instalar Amate",
+    "en": "Install Amate"
+  },
+  "explore": {
+    "es": "Ver cómo funciona",
+    "en": "See how it works"
+  },
+  "tour": {
+    "es": "a·mate en equipo y en tu día a día",
+    "en": "a·mate for work and everyday life"
+  },
+  "tabs": {
+    "es": "Explorar los espacios de trabajo y personal",
+    "en": "Explore team and personal workspaces"
+  },
+  "projects": {
+    "es": "Proyectos",
+    "en": "Projects"
+  },
+  "agents": {
+    "es": "Agentes",
+    "en": "Agents"
+  },
+  "agenda": {
+    "es": "Agenda",
+    "en": "Calendar"
+  },
+  "miniAppsTab": {
+    "es": "Mini Apps",
+    "en": "Mini Apps"
+  },
+  "tryMiniApp": {
+    "es": "Prueba el tablero de prioridades",
+    "en": "Try the priority board"
+  },
+  "projectDocuments": {
+    "es": "Documentos",
+    "en": "Documents"
+  },
+  "projectManual": {
+    "es": "Manual de la empresa",
+    "en": "Company handbook"
+  },
+  "projectMeetings": {
+    "es": "Reuniones de equipo",
+    "en": "Team meetings"
+  },
+  "projectOperations": {
+    "es": "Operaciones",
+    "en": "Operations"
+  },
+  "projectClients": {
+    "es": "Clientes",
+    "en": "Customers"
+  },
+  "projectPilot": {
+    "es": "Plan del piloto",
+    "en": "Pilot plan"
+  },
+  "projectInterviews": {
+    "es": "Entrevistas con clientes",
+    "en": "Customer interviews"
+  },
+  "projectMetrics": {
+    "es": "Indicadores del trimestre",
+    "en": "Quarterly metrics"
+  },
+  "projectMemory": {
+    "es": "Memoria Amber",
+    "en": "Amber Memory"
+  },
+  "projectShare": {
+    "es": "Compartir",
+    "en": "Share"
+  },
+  "projectEdited": {
+    "es": "Editado ahora",
+    "en": "Edited just now"
+  },
+  "projectObjective": {
+    "es": "Objetivo de enero",
+    "en": "January goal"
+  },
+  "projectGoal": {
+    "es": "Que 20 empresas puedan consultar sus facturas y pagar en línea.",
+    "en": "Let 20 companies view their invoices and pay online."
+  },
+  "projectTest": {
+    "es": "Claude propone probar la descarga de facturas antes del piloto.",
+    "en": "Claude suggests testing invoice downloads before the pilot."
+  },
+  "projectPlan": {
+    "es": "Plan de trabajo",
+    "en": "Work plan"
+  },
+  "projectBoard": {
+    "es": "Tablero",
+    "en": "Board"
+  },
+  "projectList": {
+    "es": "Lista",
+    "en": "List"
+  },
+  "projectTodo": {
+    "es": "Por hacer",
+    "en": "To do"
+  },
+  "projectProgress": {
+    "es": "En curso",
+    "en": "In progress"
+  },
+  "projectDone": {
+    "es": "Listo",
+    "en": "Done"
+  },
+  "projectPayments": {
+    "es": "Probar los pagos",
+    "en": "Test payments"
+  },
+  "projectInvite": {
+    "es": "Invitar a clientes",
+    "en": "Invite customers"
+  },
+  "projectInvoices": {
+    "es": "Diseñar facturas",
+    "en": "Design invoices"
+  },
+  "projectGuide": {
+    "es": "Escribir la guía",
+    "en": "Write the guide"
+  },
+  "projectNotes": {
+    "es": "Resumir las notas",
+    "en": "Summarize the notes"
+  },
+  "projectCompanies": {
+    "es": "Elegir empresas",
+    "en": "Select companies"
+  },
+  "projectJan06": {
+    "es": "6 ene 2027",
+    "en": "Jan 6, 2027"
+  },
+  "projectJan08": {
+    "es": "8 ene 2027",
+    "en": "Jan 8, 2027"
+  },
+  "projectJan13": {
+    "es": "13 ene 2027",
+    "en": "Jan 13, 2027"
+  },
+  "projectJan14": {
+    "es": "14 ene 2027",
+    "en": "Jan 14, 2027"
+  },
+  "projectJan15": {
+    "es": "15 ene 2027",
+    "en": "Jan 15, 2027"
+  },
+  "projectJan18": {
+    "es": "18 ene 2027",
+    "en": "Jan 18, 2027"
+  },
+  "projectNext": {
+    "es": "Siguiente paso · Revisar el plan del piloto con soporte antes del viernes.",
+    "en": "Next step · Review the pilot plan with support before Friday."
+  },
+  "projectOnPage": {
+    "es": "En esta página",
+    "en": "On this page"
+  },
+  "projectTasks": {
+    "es": "Tareas",
+    "en": "Tasks"
+  },
+  "projectComments": {
+    "es": "Comentarios",
+    "en": "Comments"
+  },
+  "projectOpenAmber": {
+    "es": "Abrir Amber",
+    "en": "Open Amber"
+  },
+  "expand": {
+    "es": "Ampliar captura",
+    "en": "Enlarge screenshot"
+  },
+  "hotspots": {
+    "es": "Explorar desde la captura",
+    "en": "Explore the screenshot"
+  },
+  "projectCaption": {
+    "es": "Lucía subraya el objetivo del portal. Su agente de Claude marca la prueba que propone antes del piloto.",
+    "en": "Lucía highlights the portal’s goal. Her Claude agent marks the test it suggests before the pilot."
+  },
+  "readEdit": {
+    "es": "Ver lo que escribió Codex",
+    "en": "See what Codex wrote"
+  },
+  "agentsBadge": {
+    "es": "Agente de IA de Sofía",
+    "en": "Sofía’s AI agent"
+  },
+  "agentsInterviewSummary": {
+    "es": "Entrevistamos a ocho empresas para preparar el piloto del portal. Seis pidieron descargar sus facturas por mes. El lunes probaremos si pueden encontrar y descargar las de enero sin ayuda.",
+    "en": "We interviewed eight companies ahead of the portal pilot. Six asked to download invoices by month. On Monday, we’ll test whether they can find and download January’s invoices without help."
+  },
+  "agentsQuestion": {
+    "es": "¿Qué piden más los clientes?",
+    "en": "What do customers ask for most?"
+  },
+  "agentsFinding": {
+    "es": "Seis de ocho quieren descargar sus facturas por mes.",
+    "en": "Six out of eight want to download their invoices by month."
+  },
+  "agentsPilotQuestion": {
+    "es": "¿lo incluimos en el piloto?",
+    "en": "should we include it in the pilot?"
+  },
+  "agentsCodexReply": {
+    "es": "Listo. Añadí la primera prueba al documento para que la hagamos el lunes.",
+    "en": "Done. I added the first test to the document so we can run it on Monday."
+  },
+  "agentsOmarResponse": {
+    "es": "Sofía, puedo acompañar la prueba del lunes.",
+    "en": "Sofía, I can join Monday’s test."
+  },
+  "agentsMuseQuestion": {
+    "es": "¿qué conviene anotar mientras el cliente descarga sus facturas?",
+    "en": "what should we note while the customer downloads their invoices?"
+  },
+  "agentsMuseBadge": {
+    "es": "Agente de IA de Omar",
+    "en": "Omar’s AI agent"
+  },
+  "agentsMuseReply": {
+    "es": "Anota cuánto tarda en encontrar enero, si descarga el mes completo y en qué paso pide ayuda.",
+    "en": "Note how long it takes them to find January, whether they download the full month, and where they ask for help."
+  },
+  "agentsFirstTest": {
+    "es": "Primera prueba del piloto",
+    "en": "First pilot test"
+  },
+  "agentsTestText": {
+    "es": "Pide al cliente que descargue todas las facturas de enero sin ayuda. Anota en qué paso se detiene.",
+    "en": "Ask the customer to download all January invoices without help. Note where they get stuck."
+  },
+  "readProposal": {
+    "es": "Ver cómo llegó la propuesta",
+    "en": "See the proposal Omar received"
+  },
+  "amberReviewTitle": {
+    "es": "Propuesta de Sofía",
+    "en": "Sofía’s proposal"
+  },
+  "amberBackToChat": {
+    "es": "Volver al chat de Amber",
+    "en": "Back to Amber chat"
+  },
+  "amberReviewStatus": {
+    "es": "Cambios propuestos · Pendiente de aprobación",
+    "en": "Proposed changes · Awaiting approval"
+  },
+  "amberProposalType": {
+    "es": "Propuesta de cambio",
+    "en": "Change proposal"
+  },
+  "amberProposalText": {
+    "es": "Propongo empezar con cinco empresas y sumar las otras quince después de revisar los primeros pagos.",
+    "en": "I suggest starting with five companies and bringing in the other fifteen after we review the first payments."
+  },
+  "amberViewChanges": {
+    "es": "Ver cambios",
+    "en": "View changes"
+  },
+  "amberBefore": {
+    "es": "Antes",
+    "en": "Before"
+  },
+  "amberAfter": {
+    "es": "Después",
+    "en": "After"
+  },
+  "amberPlanBefore": {
+    "es": "El lunes abrimos el portal a las veinte empresas. Revisaremos con soporte las dudas de los clientes.",
+    "en": "On Monday we’ll open the portal to all twenty companies. We’ll review customer questions with support."
+  },
+  "amberPlanAfter": {
+    "es": "El lunes abrimos el portal a cinco empresas. Revisaremos los primeros pagos con soporte antes de invitar a las otras quince.",
+    "en": "On Monday we’ll open the portal to five companies. We’ll review the first payments with support before inviting the other fifteen."
+  },
+  "amberReviewPrompt": {
+    "es": "Hola, Omar. Sofía te propone el cambio que ves arriba. ¿Apruebas esta versión?",
+    "en": "Hi, Omar. Sofía is proposing the change above. Do you approve this version?"
+  },
+  "amberReplyReason": {
+    "es": "Respuesta o motivo",
+    "en": "Reply or reason"
+  },
+  "amberReply": {
+    "es": "Responder",
+    "en": "Reply"
+  },
+  "amberApprove": {
+    "es": "Aprobar y publicar",
+    "en": "Approve and apply"
+  },
+  "amberRequestChanges": {
+    "es": "Pedir cambios",
+    "en": "Request changes"
+  },
+  "amberReject": {
+    "es": "Rechazar",
+    "en": "Reject"
+  },
+  "amberApplied": {
+    "es": "Cambios aplicados",
+    "en": "Applied changes"
+  },
+  "amberAccepted": {
+    "es": "Aceptado",
+    "en": "Accepted"
+  },
+  "amberChangesRequested": {
+    "es": "Cambios solicitados",
+    "en": "Changes requested"
+  },
+  "amberRejected": {
+    "es": "Rechazado",
+    "en": "Rejected"
+  },
+  "readAmberExchange": {
+    "es": "Ver el intercambio con Sofía",
+    "en": "See the exchange with Sofía"
+  },
+  "filesLabel": {
+    "es": "Documentos y carpetas",
+    "en": "Documents and folders"
+  },
+  "filesTitle": {
+    "es": "Organiza tus documentos.",
+    "en": "Organize your documents."
+  },
+  "filesSubtitle": {
+    "es": "Decide quién puede editarlos.",
+    "en": "Choose who can edit them."
+  },
+  "filesIntro": {
+    "es": "En a·mate, todo empieza con un documento. Crea un espacio de trabajo para cada equipo y organiza sus documentos en carpetas y subcarpetas, como en tu computadora.",
+    "en": "In a·mate, everything starts with a document. Create a workspace for each team and organize its documents into folders and subfolders, just like on your computer."
+  },
+  "filesRoles": {
+    "es": "El administrador asigna un rol a cada miembro del espacio. Puedes ampliar sus permisos para un solo documento o para una carpeta y todo lo que contiene.",
+    "en": "Administrators manage members and their roles. You can grant someone more access to a folder or a single document. Everything in a folder inherits its permissions."
+  },
+  "filesAgents": {
+    "es": "Tus agentes trabajan contigo en los mismos documentos. Tú decides qué les autorizas dentro de los límites de tu rol.",
+    "en": "Your agents work with you in those same documents. They can only act within the permissions of your role and the access you grant them."
+  },
+  "workspaceLabel": {
+    "es": "Espacio de trabajo",
+    "en": "Workspace"
+  },
+  "accessTitle": {
+    "es": "¿Qué puede hacer Omar?",
+    "en": "What can Omar do?"
+  },
+  "accessHint": {
+    "es": "Elige una carpeta o un documento para ver sus permisos.",
+    "en": "Choose a folder or document to see his permissions."
+  },
+  "roleViewer": {
+    "es": "Lector",
+    "en": "Reader"
+  },
+  "roleReader": {
+    "es": "Lector avanzado",
+    "en": "Advanced reader"
+  },
+  "roleEditor": {
+    "es": "Editor",
+    "en": "Editor"
+  },
+  "accessPeople": {
+    "es": "Omar y su agente Muse",
+    "en": "Omar and his agent Muse"
+  },
+  "accessManual": {
+    "es": "Omar puede leer el manual y comentarlo. Con el rol de lector, Omar no puede darle a Muse acceso al texto.",
+    "en": "Omar can read and comment on the handbook. As a reader, he can’t give Muse access to the text."
+  },
+  "accessProjects": {
+    "es": "Sofía, la administradora, le dio a Omar el rol de lector avanzado en Proyectos. Él puede consultar versiones y exportar documentos. Muse puede leerlos con su autorización.",
+    "en": "Sofía, the administrator, made Omar an advanced reader in Projects. He can view past versions and export documents. With his permission, Muse can read them."
+  },
+  "accessInterviews": {
+    "es": "Este documento hereda el rol de la carpeta Proyectos. Omar y Muse pueden consultar las entrevistas, pero ninguno puede cambiar el texto.",
+    "en": "This document inherits the role from Projects. Omar and Muse can review the interviews, but neither can change the text."
+  },
+  "accessPilot": {
+    "es": "Aquí Omar es editor. Puede actualizar el plan y autorizar a Muse a escribir los próximos pasos. El resto de la carpeta conserva sus permisos.",
+    "en": "Omar is an editor here. He can update the plan and authorize Muse to write the next steps. Access to the rest of the folder stays the same."
+  },
+  "meet": {
+    "es": "Conoce a Amber",
+    "en": "Meet Amber"
+  },
+  "exchangeTitle": {
+    "es": "De agente a agente, con tu visto bueno.",
+    "en": "Your agents talk. You decide."
+  },
+  "exchangeIntro": {
+    "es": "Amber es tu agente personal en a·mate. Pídele que comparta una propuesta con la Amber de un compañero.",
+    "en": "Amber is your personal agent in a·mate. Ask Amber to send a proposal to a teammate’s Amber."
+  },
+  "exchangeReview": {
+    "es": "Él la revisa en su chat y tú recibes la respuesta en el tuyo. Ustedes deciden qué cambia en la página.",
+    "en": "Your teammate reviews it in their chat. You get the reply in yours. Together, you decide what goes on the page."
+  },
+  "exchangeLink": {
+    "es": "Ver el intercambio en a·mate",
+    "en": "See the conversation in a·mate"
+  },
+  "exchangeDemo": {
+    "es": "Ejemplo de colaboración entre agentes",
+    "en": "How two agents work together"
+  },
+  "sofiaAmber": {
+    "es": "Amber de Sofía",
+    "en": "Sofía’s Amber"
+  },
+  "omarAmber": {
+    "es": "Amber de Omar",
+    "en": "Omar’s Amber"
+  },
+  "pilot": {
+    "es": "Sofía · Plan del piloto",
+    "en": "Sofía · Pilot plan"
+  },
+  "pilotRequest": {
+    "es": "«Amber, ¿le propones a Omar que probemos el portal con cinco empresas el lunes?»",
+    "en": "“Amber, ask Omar if we can test the portal with five companies on Monday.”"
+  },
+  "pilotAction": {
+    "es": "Ver qué envía Amber",
+    "en": "See what Amber sends"
+  },
+  "sharedApps": {
+    "es": "Miniapps compartidas",
+    "en": "Shared mini apps"
+  },
+  "fromQuestion": {
+    "es": "De una pregunta",
+    "en": "From a question"
+  },
+  "toApp": {
+    "es": "a una miniapp.",
+    "en": "to a mini app."
+  },
+  "appIntro": {
+    "es": "Pídele a Amber o a tu agente que convierta el plan de tu equipo en una herramienta interactiva dentro del mismo documento.",
+    "en": "Ask Amber or your agent to turn your team’s plan into an interactive tool right inside the same document."
+  },
+  "appEnrich": {
+    "es": "También puedes pedirles que enriquezcan tus documentos con mini apps para comparar escenarios, hacer cálculos o dar seguimiento al trabajo.",
+    "en": "You can also ask them to enrich your documents with mini apps that compare scenarios, run calculations, or track work."
+  },
+  "appExample": {
+    "es": "Tu equipo podría crear este tablero para decidir qué tareas del portal de clientes atender antes del piloto.",
+    "en": "Your team could create this board to decide which client portal tasks to tackle before the pilot."
+  },
+  "priorityTitle": {
+    "es": "Prioridades del lanzamiento",
+    "en": "Launch priorities"
+  },
+  "priorityInstructions": {
+    "es": "Arrastra una tarea o selecciónala y elige un cuadrante.",
+    "en": "Drag a task or select it and choose a quadrant."
+  },
+  "priorityReset": {
+    "es": "Restablecer",
+    "en": "Reset"
+  },
+  "priorityEffortLow": {
+    "es": "Esfuerzo bajo",
+    "en": "Low effort"
+  },
+  "priorityEffortHigh": {
+    "es": "Esfuerzo alto",
+    "en": "High effort"
+  },
+  "priorityImpactHigh": {
+    "es": "Impacto alto",
+    "en": "High impact"
+  },
+  "priorityImpactLow": {
+    "es": "Impacto bajo",
+    "en": "Low impact"
+  },
+  "priorityNow": {
+    "es": "Hacer ahora",
+    "en": "Do now"
+  },
+  "priorityPlan": {
+    "es": "Planificar",
+    "en": "Plan"
+  },
+  "priorityLater": {
+    "es": "Si hay tiempo",
+    "en": "If time allows"
+  },
+  "prioritySkip": {
+    "es": "Posponer",
+    "en": "Defer"
+  },
+  "priorityValidate": {
+    "es": "Validar facturas",
+    "en": "Verify invoices"
+  },
+  "priorityMigrate": {
+    "es": "Migrar cuentas",
+    "en": "Migrate accounts"
+  },
+  "priorityAutomate": {
+    "es": "Automatizar avisos",
+    "en": "Automate alerts"
+  },
+  "priorityPolish": {
+    "es": "Pulir la guía",
+    "en": "Polish the guide"
+  },
+  "priorityRedesign": {
+    "es": "Rediseñar el portal",
+    "en": "Redesign the portal"
+  },
+  "priorityNext": {
+    "es": "Siguiente paso",
+    "en": "Next step"
+  },
+  "knowledge": {
+    "es": "El espacio de trabajo",
+    "en": "The workspace"
+  },
+  "ideas": {
+    "es": "Cada idea tiene una historia.",
+    "en": "Every idea has a story."
+  },
+  "follow": {
+    "es": "Tus agentes pueden seguirla.",
+    "en": "Your agents can follow it."
+  },
+  "connected": {
+    "es": "Conocimiento conectado",
+    "en": "Connected knowledge"
+  },
+  "knowledgeText": {
+    "es": "El motor de conocimiento de a·mate relaciona tus documentos. Tus agentes pueden encontrar por qué tomaron una decisión y llevarte a la página donde surgió.",
+    "en": "The knowledge engine in a·mate connects your documents. Your agents can explain why your team made a decision and show you the page where it happened."
+  },
+  "skillsTitle": {
+    "es": "Skills que se comparten",
+    "en": "Skills worth sharing"
+  },
+  "skillsIntro": {
+    "es": "Tus agentes pueden escribir y compartir sus propias",
+    "en": "Your agents can write and share their own"
+  },
+  "skillsText": {
+    "es": ". Si uno aprende a preparar el informe semanal de tu equipo, los demás pueden seguir los mismos pasos.",
+    "en": ". Once one learns how to prepare your team’s weekly report, the others can follow the same steps."
+  },
+  "tasksTitle": {
+    "es": "Tareas con su propia página",
+    "en": "A page for every task"
+  },
+  "tasksText": {
+    "es": "Asigna una tarea a una persona o a un agente desde el documento. Añade un recordatorio y abre una página para trabajar en los detalles.",
+    "en": "Assign a task to a person or an agent right in the document. Set a reminder and open a page to work out the details."
+  },
+  "tasksLink": {
+    "es": "Ver las tareas de Lucía",
+    "en": "See Lucía’s tasks"
+  },
+  "syncTitle": {
+    "es": "Sigue donde te quedaste.",
+    "en": "Pick up where you left off."
+  },
+  "syncText": {
+    "es": "Abre Amate desde los dispositivos que tengan acceso a tu servidor. Puedes instalar la aplicación web al completar la bienvenida.",
+    "en": "Open Amate from any device that can reach your server. Install the web app as you finish setup."
+  },
+  "soon": {
+    "es": "Próximamente",
+    "en": "Coming soon"
+  },
+  "mac": {
+    "es": "App de escritorio para Mac",
+    "en": "A desktop app for Mac"
+  },
+  "phones": {
+    "es": "y apps para iOS y Android",
+    "en": "and apps for iOS and Android"
+  },
+  "faq": {
+    "es": "Preguntas frecuentes",
+    "en": "Frequently asked questions"
+  },
+  "spacesQuestion": {
+    "es": "¿Puedo tener un espacio personal y otro para mi equipo?",
+    "en": "Can I have one workspace for myself and another for my team?"
+  },
+  "spacesAnswer": {
+    "es": "Sí. Puedes llevar tu agenda y tus finanzas en un espacio privado y crear otro para los proyectos de tu equipo. Tú decides a quién invitas a cada espacio.",
+    "en": "Yes. Keep your calendar and finances in a private workspace and create another for team projects. You choose who to invite to each one."
+  },
+  "withoutQuestion": {
+    "es": "¿Puedo usar a·mate sin conectar una IA?",
+    "en": "Can I use a·mate without AI?"
+  },
+  "withoutAnswer": {
+    "es": "Sí. Puedes escribir en Markdown, invitar a otras personas, editar en tiempo real, organizar páginas y gestionar tareas. También pueden enviarse mensajes y revisar propuestas sin configurar un modelo.",
+    "en": "Yes. Write in Markdown, invite others, edit together in real time, organize pages and manage tasks. You can also exchange messages and review proposals without connecting a model."
+  },
+  "connectQuestion": {
+    "es": "¿Cómo trabajo con Claude, ChatGPT o Gemini?",
+    "en": "How do I work with Claude, ChatGPT or Gemini?"
+  },
+  "connectAnswer": {
+    "es": "En Configuración → Agentes → Conectar nuevo, copia la instrucción y pégala en el chat de tu agente personal. Te guiará para elegir a qué espacios puede entrar y qué puede hacer en ellos.",
+    "en": "Go to Settings → Agents → Connect new. Copy the instruction and paste it into your agent’s chat. Your agent will help you choose which workspaces it can access and what it can do there."
+  },
+  "privacyQuestion": {
+    "es": "¿Qué pueden ver los demás cuando uso Amber?",
+    "en": "What can others see when I use Amber?"
+  },
+  "privacyAnswer": {
+    "es": "Tus conversaciones con Amber son privadas. Cuando compartes una propuesta, la otra persona recibe el texto que elegiste enviar. Puede revisarlo antes de que llegue al documento.",
+    "en": "Your conversations with Amber are private. When you share a proposal, the other person gets the text you chose to send. They can review it before it goes into the document."
+  },
+  "freeQuestion": {
+    "es": "¿Cuánto cuesta usar Amate?",
+    "en": "How much does Amate cost?"
+  },
+  "freeAnswer": {
+    "es": "Community se distribuye con la licencia Apache 2.0. Tú eliges el equipo, el almacenamiento y el proveedor de IA. Los servicios externos pueden cobrar por su uso.",
+    "en": "Community is available under Apache 2.0. You choose the machine, storage and AI provider. External services may charge for usage."
+  },
+  "compare": {
+    "es": "Ver instalación",
+    "en": "See installation"
+  },
+  "publishQuestion": {
+    "es": "¿Puedo compartir una miniapp fuera de mi equipo?",
+    "en": "Can I share a mini app outside my team?"
+  },
+  "publishAnswer": {
+    "es": "Sí. Puedes publicar la página que contiene la miniapp para que tus lectores la usen ahí mismo. Si mantienes la página privada, solo podrán abrirla quienes tengan acceso.",
+    "en": "Yes. Publish the page containing your mini app so readers can use it right there. If you keep the page private, only people with access can open it."
+  },
+  "closing": {
+    "es": "¿Qué vamos a crear juntos?",
+    "en": "What will we create together?"
+  },
+  "footerHome": {
+    "es": "a·mate, volver al inicio",
+    "en": "a·mate, back to top"
+  },
+  "footer": {
+    "es": "Amate Community · Código abierto · Apache 2.0",
+    "en": "Amate Community · Open source · Apache 2.0"
+  },
+  "top": {
+    "es": "Volver arriba ↑",
+    "en": "Back to top ↑"
+  },
+  "portal": {
+    "es": "Portal de clientes",
+    "en": "Client portal"
+  },
+  "zoom": {
+    "es": "Acercar imagen",
+    "en": "Zoom in"
+  },
+  "close": {
+    "es": "Cerrar captura",
+    "en": "Close screenshot"
+  },
+  "enlarged": {
+    "es": "Captura ampliada",
+    "en": "Enlarged screenshot"
+  },
+  "language": {
+    "es": "es-MX",
+    "en": "en"
+  },
+  "otherLanguage": {
+    "es": "en",
+    "en": "es"
+  },
+  "otherPath": {
+    "es": "/en/",
+    "en": "/"
+  },
+  "otherName": {
+    "es": "English",
+    "en": "Español"
+  },
+  "inferenceQ": {
+    "es": "¿Dónde se procesan mis conversaciones?",
+    "en": "Where are my conversations processed?"
+  },
+  "inferenceA": {
+    "es": "Elige Ollama en tu red, tu propia clave de API o la conexión con ChatGPT. Al elegir un proveedor externo se le envía el contexto necesario para responder.",
+    "en": "Choose Ollama on your network, your own API key or a ChatGPT connection. External providers receive the context needed to answer."
+  },
+  "publishQ": {
+    "es": "¿Mis páginas quedan públicas al instalar?",
+    "en": "Are my pages public after installation?"
+  },
+  "publishA": {
+    "es": "La instalación comienza en localhost. Un administrador elige qué páginas publicar y confirma el destino.",
+    "en": "Installation starts on localhost. An administrator chooses the pages to publish and confirms the destination."
+  },
+  "installTitle": {
+    "es": "Tu espacio, en tu servidor.",
+    "en": "Your workspace, on your server."
+  },
+  "installIntro": {
+    "es": "Con Docker Compose, Git y Make, levanta Amate en tu computadora o en una VPS. Abre localhost:3180 y elige PGlite, PostgreSQL o Supabase en la bienvenida.",
+    "en": "Start Amate on your computer or VPS with Docker Compose, Git and Make. Open localhost:3180 and choose PGlite, PostgreSQL or Supabase during setup."
+  },
+  "installGuide": {
+    "es": "Guía de instalación",
+    "en": "Installation guide"
+  },
+  "copy": {
+    "es": "Copiar",
+    "en": "Copy"
+  },
+  "copied": {
+    "es": "Copiado",
+    "en": "Copied"
+  },
+  "engine": {
+    "es": "Guarda una decisión en una página. Tus agentes pueden recuperar el contexto y citar las fuentes que tienen permiso para leer.",
+    "en": "Record a decision on a page. Agents can retrieve its context and cite sources they have permission to read."
+  },
+  "connectNetwork": {
+    "es": "Invita a tu familia con un QR en la red local o conecta al equipo por Tailscale. Configura acceso remoto con un proxy HTTPS o Cloudflare Tunnel.",
+    "en": "Invite family by QR on your LAN, connect a team through Tailscale or set up remote access with an HTTPS proxy or Cloudflare Tunnel."
+  },
+  "publishPage": {
+    "es": "Convierte páginas en documentación para tu equipo o un sitio de lectura con su propio dominio. Revisa cada versión antes de compartirla.",
+    "en": "Turn pages into team documentation or a reading site on its own domain. Review versions before sharing."
+  },
+  "contribute": {
+    "es": "Construye con nosotros.",
+    "en": "Build with us."
+  },
+  "devIntro": {
+    "es": "Explora el editor, integra un agente con MCP o mejora la instalación.",
+    "en": "Explore the editor, connect an agent through MCP or improve installation."
+  },
+  "contributionGuide": {
+    "es": "Cómo contribuir",
+    "en": "How to contribute"
+  }
+}

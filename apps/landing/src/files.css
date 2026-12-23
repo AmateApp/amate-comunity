@@ -1,0 +1,46 @@
+.files { padding-bottom: clamp(4rem, 7vw, 6.5rem); }
+.file-example {
+  padding: clamp(1rem, 2.5vw, 2rem);
+  background: var(--amate-surface);
+  border: 1px solid var(--amate-border-subtle);
+  border-radius: 1.25rem;
+  box-shadow: 0 1rem 2.5rem -.9rem rgb(32 33 31 / 12%);
+  font-size: .925rem;
+}
+.file-space, .file-space strong, .file-people { display: flex; align-items: center; gap: .65rem; }
+.file-space { justify-content: space-between; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--amate-border-subtle); }
+.file-space span { display: grid; place-items: center; width: 2rem; height: 2rem; background: var(--amate-brand); color: var(--amate-on-brand); border-radius: .5rem; }
+.file-space small, .file-hint { color: var(--amate-muted); }
+.file-hint { font-size: .85rem; margin: .35rem 0 1rem; }
+.file-example ul { list-style: none; padding: 0; margin: 0; }
+.file-example ul ul { margin-inline-start: 1.28rem; border-inline-start: 1px solid var(--amate-border-subtle); padding-inline-start: .6rem; }
+.file-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  min-height: 2.85rem;
+  padding: .5rem .7rem;
+  border: none;
+  border-radius: .6rem;
+  background: transparent;
+  text-align: left;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.file-row span { color: var(--amate-muted); font-size: .78rem; }
+.file-row:hover { background: var(--amate-selected); }
+.file-row[aria-pressed="true"] { background: light-dark(#ffedac, #544824); }
+.file-row[aria-pressed="true"] span { color: inherit; font-weight: 650; }
+.file-access { margin-top: 1.25rem; border-top: 1px solid var(--amate-border-subtle); padding-top: 1.25rem; }
+.file-people img { border-radius: 27%; object-fit: cover; }
+.file-people img + img { margin-inline-start: -.95rem; background: #eaf3ff; outline: 2px solid var(--amate-surface); }
+.file-access p { margin-top: .65rem; text-wrap: pretty; }
+.file-access [aria-live] { min-height: 5.6em; }
+@media (min-width: 761px) and (max-width: 1020px), (max-width: 500px) {
+  .file-row { grid-template-columns: auto 1fr; gap: .15rem .5rem; }
+  .file-row span { grid-column: 2; }
+  .file-access [aria-live] { min-height: 8.5em; }
+  .file-space small { text-align: end; max-width: 6rem; }
+}

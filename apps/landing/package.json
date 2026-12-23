@@ -1,0 +1,18 @@
+{
+  "name": "@amate/landing",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3182",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --port 3182"
+  },
+  "devDependencies": {
+    "vite": "7.3.7"
+  },
+  "dependencies": {
+    "motion": "15.0.2"
+  }
+}

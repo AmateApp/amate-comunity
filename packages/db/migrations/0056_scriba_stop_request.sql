@@ -1,0 +1,1 @@
+ALTER TABLE "scriba_turns" ADD COLUMN "stop_requested" boolean DEFAULT false NOT NULL;

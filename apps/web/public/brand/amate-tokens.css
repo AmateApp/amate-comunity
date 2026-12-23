@@ -1,0 +1,52 @@
+/* Amate · Los compañeros · Diciembre de 2026 */
+:root {
+  --amate-brand: #20211F;
+  --amate-on-brand: #F2F0E9;
+  --amate-foreground: #20211F;
+  --amate-background: #F2F0E9;
+  --amate-surface: #FFFFFF;
+  --amate-selected: #ECEBE5;
+  --amate-accent-text: #20211F;
+  --amate-muted: #686A64;
+  --amate-border-subtle: #DAD9D2;
+  --amate-focus: #20211F;
+  /* Estados funcionales de la aplicación. */
+  --amate-success: #397354;
+  --amate-error: #A33D36;
+  --amate-info: #365E83;
+  --amate-font-sans: "Manrope", system-ui, sans-serif;
+  --amate-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --amate-brand: #F2F0E9;
+  --amate-on-brand: #20211F;
+  --amate-foreground: #F2F0E9;
+  --amate-background: #20211F;
+  --amate-surface: #20211F;
+  --amate-selected: #393A37;
+  --amate-accent-text: #F2F0E9;
+  --amate-muted: #B8B9B3;
+  --amate-border-subtle: #494A46;
+  --amate-focus: #F2F0E9;
+  --amate-success: #9ED8B4;
+  --amate-error: #FFB4A9;
+  --amate-info: #A9CFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --amate-brand: #F2F0E9;
+  --amate-on-brand: #20211F;
+  --amate-foreground: #F2F0E9;
+  --amate-background: #20211F;
+  --amate-surface: #20211F;
+  --amate-selected: #393A37;
+  --amate-accent-text: #F2F0E9;
+  --amate-muted: #B8B9B3;
+  --amate-border-subtle: #494A46;
+  --amate-focus: #F2F0E9;
+  --amate-success: #9ED8B4;
+  --amate-error: #FFB4A9;
+  --amate-info: #A9CFFF;
+  }
+}

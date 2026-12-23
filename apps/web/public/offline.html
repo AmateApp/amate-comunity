@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F0E9">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#20211F">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Descargas</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/brand/amate.css">
+  <link rel="stylesheet" href="/offline/offline.css">
+  <script type="module" src="/offline/reader.js"></script>
+</head>
+<body>
+  <header class="offline-header">
+    <a href="/offline.html" class="amate-wordmark" aria-label="Descargas">
+      <img class="amate-light" src="/brand/amate_horizontal.svg" alt="">
+      <img class="amate-dark" src="/brand/amate_horizontal_oscuro.svg" alt="">
+    </a>
+    <nav><span id="connection" role="status"></span><button id="theme" type="button" aria-label="Cambiar tema">◐</button><a id="back" href="/app">Volver al espacio</a></nav>
+  </header>
+  <main>
+    <section id="library" aria-labelledby="library-title">
+      <div class="library-heading"><div><p id="eyebrow" class="eyebrow">EN ESTE NAVEGADOR</p><h1 id="library-title">Descargas</h1></div><button id="clear" type="button" hidden>Eliminar descargas</button></div>
+      <p id="summary" class="muted" role="status">Cargando descargas…</p>
+      <label id="search-label" for="search" class="sr-only">Buscar en las descargas</label><input id="search" type="search" placeholder="Buscar en las descargas" hidden>
+      <p id="message" role="status"></p>
+      <div id="collections"></div>
+      <p id="storage-help" class="muted"></p>
+    </section>
+    <section id="reader" hidden aria-labelledby="document-title">
+      <button id="to-library" type="button">← Descargas</button>
+      <div id="document-meta" class="muted"></div><h1 id="document-title" tabindex="-1"></h1>
+      <p id="document-note" class="muted"></p><article id="document-body" class="prose" aria-label="Contenido descargado"></article>
+    </section>
+  </main>
+  <noscript>Activa JavaScript para leer las descargas guardadas en este navegador.</noscript>
+</body>
+</html>

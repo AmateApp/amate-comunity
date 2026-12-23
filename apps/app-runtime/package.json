@@ -1,0 +1,14 @@
+{
+  "name": "@amate/app-runtime",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./origins": { "types": "./origins.d.mts", "import": "./origins.mjs", "default": "./origins.mjs" }
+  },
+  "dependencies": { "tldts": "7.6.4" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env.local dev.mjs",
+    "start": "node server.mjs"
+  }
+}

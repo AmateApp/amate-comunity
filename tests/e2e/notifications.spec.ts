@@ -1,0 +1,350 @@
+import { observeChimes } from '../support/notification-audio';
+import { randomUUID } from 'node:crypto';
+import { test, expect, request as apiRequest, type APIRequestContext } from '@playwright/test';
+import { registerTestAccount, acceptTestInvitation } from '../support/email-accounts';
+import { authorizeAgent } from '../support/mcp-agent';
+import type { CommentEntry, CommentTarget } from '../../apps/web/src/lib/comment-types';
+import type { NotificationPage } from '../../apps/web/src/lib/notification-types';
+const webUrl = process.env.WEB_URL;
+if (!webUrl || !['localhost', '127.0.0.1'].includes(new URL(webUrl).hostname)) throw new Error('Notifications require disposable local services.');
+const origin = new URL(webUrl).origin;
+const url = (path: string) => new URL(path, origin).href;
+async function api<T>(request: APIRequestContext, path: string, method = 'GET', data?: unknown): Promise<T> {
+  const response = await request.fetch(url(path), { method, ...(method !== 'GET' ? { headers: { Origin: origin }, data } : {}) });
+  expect(response.ok(), await response.text()).toBeTruthy(); return response.json() as Promise<T>;
+}
+const person = (name: string) => ({ name, email: `mention-${randomUUID()}@example.test`, password: `Mention-${randomUUID()}!` });
+
+test('mention inboxes link to old nested comments, support human opt-in mail and isolate MCP agent acknowledgements', async ({ page, browser }, info) => {
+  test.setTimeout(120_000);
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.241' });
+  await registerTestAccount(page.request, person('Olga'));
+  const readerContext = await browser.newContext({ locale: 'es-ES', extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.242' } });
+  const transport = await apiRequest.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.243' } });
+  try {
+    const rita = person('Rita'); await registerTestAccount(readerContext.request, rita);
+    const workspace = await api<{ id: string; name: string }>(page.request, '/api/workspaces', 'POST', { name: 'Equipo de ideas' });
+    const document = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Plan de lanzamiento', markdown: '# Plan de lanzamiento\n\nUna idea para el equipo.' });
+    await api(page.request, `/api/workspaces/${workspace.id}/invitations`, 'POST', { email: rita.email, role: 'viewer' });
+    await acceptTestInvitation(readerContext.request, rita.email);
+    const reader = await readerContext.newPage();
+    await reader.setViewportSize({ width: 390, height: 844 });
+    await reader.goto(url(`/app?workspace=${workspace.id}&view=settings`));
+    await reader.getByRole('button', { name: 'Abrir navegación', exact: true }).click();
+    await reader.getByRole('tab', { name: 'Notificaciones', exact: true }).click();
+    const personalMail = reader.getByRole('checkbox', { name: 'Menciones para mí por correo', exact: false });
+    await expect(personalMail).not.toBeChecked(); await personalMail.check();
+    await expect(reader.getByRole('checkbox', { name: 'Menciones a mis agentes por correo', exact: false })).not.toBeChecked();
+    await reader.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
+    await expect(reader.getByText('Preferencias guardadas.', { exact: true })).toBeVisible();
+    const agent = await authorizeAgent(page.context(), transport, workspace, 'Codex', 243);
+    const targets = (await agent.tool<{ items: CommentTarget[] }>('list_comment_mention_targets', { documentId: document.id, query: 'Rita' })).items;
+    const target = targets.find(item => item.name === 'Rita' && item.kind === 'human')!;
+    const base = `/api/documents/${document.id}/comments`;
+    const root = await api<CommentEntry>(page.request, base, 'POST', { id: randomUUID(), body: 'Conversación original' });
+    for (let i = 0; i < 21; i++) await api(page.request, base, 'POST', { id: randomUUID(), parentId: root.id, body: `Contexto anterior ${i}` });
+    const mentioned = await agent.tool<CommentEntry>('create_comment', { documentId: document.id, id: randomUUID(), parentId: root.id, body: '@Rita ¿Revisamos el lanzamiento?', mentions: [{ key: target.key, start: 0, end: 5 }] });
+    for (let i = 0; i < 21; i++) await api(page.request, base, 'POST', { id: randomUUID(), body: `Otro hilo ${i}` });
+    const mailUrl = process.env.MAIL_TEST_URL!;
+    await expect.poll(async () => {
+      const messages = await (await reader.request.get(`${mailUrl}/messages?to=${encodeURIComponent(rita.email)}`)).json() as { subject: string }[];
+      return messages.filter(message => message.subject === 'Te mencionaron en a·mate').length;
+    }).toBe(1);
+    await reader.goto(url(`/app?workspace=${workspace.id}&document=${document.id}`));
+    await expect(reader.getByRole('link', { name: 'Ir a los comentarios' })).toBeHidden();
+    const navigation = reader.getByRole('button', { name: 'Abrir navegación', exact: true });
+    await expect(navigation).toHaveAttribute('data-unread', 'true');
+    await navigation.click();
+    await reader.getByRole('button', { name: 'Notificaciones (1 sin leer)', exact: true }).click();
+    const dialog = reader.getByRole('dialog', { name: 'Notificaciones', exact: true });
+    await expect(dialog.getByRole('tab', { name: 'Para mí' })).toHaveAttribute('aria-selected', 'true');
+    await expect(dialog).toContainText('Codex te mencionó');
+    await expect(dialog).toContainText('¿Revisamos el lanzamiento?');
+    expect(await dialog.boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+    await expect(dialog.getByRole('option', { name: 'Pendientes' })).toHaveCount(0);
+    await reader.screenshot({ animations: 'disabled', path: info.outputPath('notification-inbox-mobile.png') });
+    await dialog.getByRole('link', { name: 'Ver comentario' }).click();
+    await expect(reader).toHaveURL(new RegExp(`comment=${mentioned.id}`));
+    const exact = reader.locator(`#comment-${mentioned.id}`);
+    await expect(exact).toHaveClass(/comment-highlighted/); await expect(exact).toBeFocused(); await expect(exact).toContainText('¿Revisamos el lanzamiento?');
+    expect(await reader.evaluate(() => window.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect((await api<{ unread: number }>(reader.request, '/api/notifications/summary')).unread).toBe(0);
+    await reader.screenshot({ animations: 'disabled', path: info.outputPath('notification-deep-link-mobile.png') });
+
+    const directory = await api<{ items: CommentTarget[] }>(page.request, `${base}/mentions?q=Codex`);
+    const agentTarget = directory.items.find(item => item.clientId === agent.clientId)!;
+    await api(page.request, base, 'POST', { id: randomUUID(), body: '@Codex una revisión', mentions: [{ key: agentTarget.key, start: 0, end: 6 }] });
+    const agentInbox = await agent.tool<NotificationPage>('list_notifications', {});
+    expect(agentInbox.items).toHaveLength(1); expect(agentInbox.items[0].recipient.kind).toBe('agent');
+    await agent.tool('mark_notification_read', { id: agentInbox.items[0].id, read: true });
+    expect((await agent.tool<NotificationPage>('list_notifications', {})).unread).toBe(0);
+    expect((await api<NotificationPage>(reader.request, '/api/notifications')).items).toHaveLength(1);
+    const crossOrigin = await reader.request.patch(url('/api/notifications/read'), { headers: { Origin: 'https://other.example' }, data: { read: true } });
+    expect(crossOrigin.status()).toBe(403);
+    const unauthorizedDispatch = await reader.request.post(url('/api/notifications/dispatch'));
+    expect(unauthorizedDispatch.status()).toBe(401);
+    // Pinned comments outside the loaded pages remain editable/moderatable.
+    await page.goto(url(`/app?workspace=${workspace.id}&document=${document.id}&comment=${root.id}`));
+    const oldRoot = page.locator(`#comment-${root.id}`);
+    await expect(oldRoot).toBeFocused();
+    await expect(oldRoot).toBeInViewport();
+    await oldRoot.hover();
+    await oldRoot.getByRole('button', { name: 'Editar comentario', exact: true }).click();
+    await oldRoot.getByRole('combobox', { name: 'Editar comentario', exact: true }).fill('Conversación original actualizada');
+    await oldRoot.getByRole('button', { name: 'Guardar comentario', exact: true }).click();
+    await expect(oldRoot).toContainText('Conversación original actualizada');
+    await page.goto(url(`/app?workspace=${workspace.id}&document=${document.id}&comment=${mentioned.id}`));
+    const oldReply = page.locator(`#comment-${mentioned.id}`);
+    await expect(oldReply).toBeFocused();
+    await expect(oldReply).toBeInViewport();
+    await oldReply.hover();
+    await oldReply.getByRole('button', { name: 'Eliminar comentario', exact: true }).click();
+    await oldReply.getByRole('button', { name: 'Confirmar eliminación', exact: true }).click();
+    await expect(oldReply).toContainText('Comentario eliminado');
+  } finally { await readerContext.close(); await transport.dispose(); }
+});
+
+test('new mentions and due reminders ring once across tabs and respect the device switches', async ({ page, browser }) => {
+  const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 360, height: 760 } });
+  try {
+    const rita = person('Rita');
+    await registerTestAccount(page.request, person('Ana'));
+    await registerTestAccount(context.request, rita);
+    const space = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Tonos' });
+    const doc = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: space.id, title: 'Lecturas' });
+    await api(page.request, '/api/workspaces/' + space.id + '/invitations', 'POST', { email: rita.email, role: 'viewer' });
+    await acceptTestInvitation(context.request, rita.email);
+    const base = '/api/documents/' + doc.id;
+    const { items: [target] } = await api<{ items: CommentTarget[] }>(page.request, base + '/comments/mentions?q=Rita');
+    const mention = () => api(page.request, base + '/comments', 'POST', {
+      id: randomUUID(), body: '@Rita revisión', mentions: [{ key: target.key, start: 0, end: 5 }],
+    });
+    await mention();
+    const tabs = await Promise.all([context.newPage(), context.newPage()]);
+    const counts = await Promise.all(tabs.map(observeChimes));
+    const total = async () => (await Promise.all(counts.map(get => get()))).reduce((a, b) => a + b, 0);
+    const refresh = () => Promise.all(tabs.map(async tab => {
+      const response = tab.waitForResponse(r => r.url().includes('/api/notifications/summary?sounds=1') && r.ok());
+      await tab.evaluate(() => window.dispatchEvent(new Event('focus')));
+      return (await response).json();
+    }));
+    const pref = (index: number) => tabs[index].getByRole('checkbox', { name: 'Menciones y asignaciones', exact: true });
+    for (const tab of tabs) {
+      await tab.goto(url('/app?workspace=' + space.id + '&view=settings&tab=notifications'));
+      await tab.getByRole('heading', { name: 'Sonidos en este dispositivo' }).click();
+      await expect(tab.getByRole('button', { name: /Probar sonido de/ })).toHaveCount(4);
+      expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    }
+    await refresh();
+    expect(await total()).toBe(0);
+    await mention();
+    await refresh();
+    await expect.poll(total).toBe(1);
+    await refresh();
+    await pref(0).uncheck();
+    await expect(pref(1)).not.toBeChecked();
+    await mention();
+    await refresh();
+    await tabs[0].reload();
+    await expect(pref(0)).not.toBeChecked();
+    expect(await total()).toBeLessThanOrEqual(1);
+    await tabs[0].getByRole('button', { name: 'Probar sonido de Menciones y asignaciones' }).click();
+    await expect.poll(counts[0]).toBe(1);
+    const before = await total();
+    await api(page.request, base + '/tasks', 'POST', { id: randomUUID(), title: 'Revisión de portada',
+      assigneeKeys: [target.key], remindAt: new Date(Date.now() + 1800).toISOString() });
+    await refresh();
+    expect(await total()).toBe(before);
+    await expect.poll(async () => { await refresh(); return total(); }).toBe(before + 1);
+  } finally { await context.close(); }
+});
+
+test('the notification inbox loads additional mentions when scrolling', async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.245' });
+  await registerTestAccount(page.request, person('Olga'));
+  const context = await browser.newContext({ locale: 'es-ES', extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.246' } });
+  try {
+    const rita = person('Rita'); await registerTestAccount(context.request, rita);
+    const workspace = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Bandeja extensa' });
+    const doc = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Muchas ideas' });
+    await api(page.request, `/api/workspaces/${workspace.id}/invitations`, 'POST', { email: rita.email, role: 'viewer' }); await acceptTestInvitation(context.request, rita.email);
+    const target = (await api<{ items: CommentTarget[] }>(page.request, `/api/documents/${doc.id}/comments/mentions?q=Rita`)).items[0];
+    for (let i = 0; i < 23; i++) await api(page.request, `/api/documents/${doc.id}/comments`, 'POST', { id: randomUUID(), body: `@Rita idea ${i}`, mentions: [{ key: target.key, start: 0, end: 5 }] });
+    const reader = await context.newPage(); await reader.setViewportSize({ width: 390, height: 844 });
+    await reader.goto(url(`/app?workspace=${workspace.id}`));
+    await reader.getByRole('button', { name: 'Abrir navegación', exact: true }).click();
+    await reader.getByRole('button', { name: 'Notificaciones (23 sin leer)', exact: true }).click();
+    const dialog = reader.getByRole('dialog', { name: 'Notificaciones', exact: true });
+    await expect(dialog.locator('.notification-list li')).toHaveCount(20);
+    await expect(dialog.locator('.notification-list li').first()).toHaveCSS('border-bottom-width', '1px');
+    const next = reader.waitForResponse(response => new URL(response.url()).pathname === '/api/notifications' && new URL(response.url()).searchParams.has('cursor'));
+    await dialog.locator('.notification-scroll').evaluate(element => { element.scrollTop = element.scrollHeight; });
+    await next; await expect(dialog.locator('.notification-list li')).toHaveCount(23);
+    await dialog.getByRole('button', { name: 'Opciones de notificaciones' }).click();
+    await reader.getByRole('menuitem', { name: 'Marcar mis avisos como leídos' }).click();
+    await expect(dialog.locator('.notification-unread')).toHaveCount(0);
+  } finally { await context.close(); }
+});
+
+test('a delayed inbox response cannot overwrite a notification acknowledged while loading', async ({ page, browser }) => {
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.247' });
+  await registerTestAccount(page.request, person('Olga'));
+  const context = await browser.newContext({ locale: 'es-ES', extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.248' } });
+  try {
+    const rita = person('Rita'); await registerTestAccount(context.request, rita);
+    const workspace = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Bandeja con red lenta' });
+    const doc = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Una idea' });
+    await api(page.request, `/api/workspaces/${workspace.id}/invitations`, 'POST', { email: rita.email, role: 'viewer' }); await acceptTestInvitation(context.request, rita.email);
+    const target = (await api<{ items: CommentTarget[] }>(page.request, `/api/documents/${doc.id}/comments/mentions?q=Rita`)).items[0];
+    await api(page.request, `/api/documents/${doc.id}/comments`, 'POST', { id: randomUUID(), body: '@Rita idea', mentions: [{ key: target.key, start: 0, end: 5 }] });
+    const reader = await context.newPage(); await reader.goto(url(`/app?workspace=${workspace.id}`));
+    await reader.getByRole('button', { name: 'Notificaciones (1 sin leer)', exact: true }).click();
+    const dialog = reader.getByRole('dialog', { name: 'Notificaciones', exact: true });
+    await expect(dialog.locator('.notification-unread')).toHaveCount(1);
+    let release!: () => void, arrived!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const captured = new Promise<void>(resolve => { arrived = resolve; });
+    await reader.route('**/api/notifications?*', async route => { const response = await route.fetch(); arrived(); await held; await route.fulfill({ response }); }, { times: 1 });
+    await dialog.getByRole('button', { name: 'Opciones de notificaciones' }).click();
+    await reader.getByRole('menuitem', { name: 'Actualizar', exact: true }).click(); await captured;
+    await dialog.getByRole('button', { name: 'Marcar como leída', exact: true }).click();
+    await expect(dialog.locator('.notification-unread')).toHaveCount(0);
+    release(); await expect(dialog.locator('.notification-scroll')).toHaveAttribute('aria-busy', 'false');
+    await expect(dialog.locator('.notification-unread')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await expect(reader.getByRole('button', { name: 'Notificaciones', exact: true })).toBeVisible();
+  } finally { await context.close(); }
+});
+
+test('personal indicators, snoozing and keyboard filters stay separate from live agent inboxes', async ({ page, browser }, info) => {
+  test.setTimeout(120_000);
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.215' });
+  await registerTestAccount(page.request, person('Ana'));
+  const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 1280, height: 800 }, extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.216' } });
+  const transport = await apiRequest.newContext();
+  try {
+    const rita = person('Rita'); await registerTestAccount(context.request, rita);
+    const workspace = await api<{ id: string; name: string }>(page.request, '/api/workspaces', 'POST', { name: 'Equipo de diseño' });
+    const doc = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Plan de lanzamiento' });
+    await api(page.request, '/api/workspaces/' + workspace.id + '/invitations', 'POST', { email: rita.email, role: 'viewer' });
+    await acceptTestInvitation(context.request, rita.email);
+    const codex = await authorizeAgent(context, transport, workspace, 'Codex', 217);
+    const claude = await authorizeAgent(context, transport, workspace, 'Claude Code', 218);
+    const base = '/api/documents/' + doc.id;
+    const directory = (await api<{ items: CommentTarget[] }>(page.request, base + '/comments/mentions')).items;
+    const human = directory.find(row => row.name === 'Rita' && row.kind === 'human')!;
+    const bot = directory.find(row => row.clientId === codex.clientId)!;
+    const other = directory.find(row => row.clientId === claude.clientId)!;
+    await api(page.request, base + '/comments', 'POST', { id: randomUUID(), body: '@Rita ¿Puedes revisar los costos?', mentions: [{ key: human.key, start: 0, end: 5 }] });
+    await api(page.request, base + '/comments', 'POST', { id: randomUUID(), body: '@Codex Actualiza la documentación de la API', mentions: [{ key: bot.key, start: 0, end: 6 }] });
+    await api(page.request, base + '/tasks', 'POST', { id: randomUUID(), title: 'Revisar los ejemplos de integración', assigneeKeys: [other.key] });
+    await api(page.request, base + '/tasks', 'POST', { id: randomUUID(), title: 'Revisar el presupuesto', remindAt: new Date(Date.now() - 60_000).toISOString(), assigneeKeys: [human.key] });
+    await api(page.request, base + '/tasks', 'POST', { id: randomUUID(), title: 'Publicar la propuesta', remindAt: new Date(Date.now() + 86400_000).toISOString(), assigneeKeys: [human.key] });
+    const reader = await context.newPage();
+    await reader.goto(url('/app?workspace=' + workspace.id));
+    const badge = reader.locator('button[data-notifications]');
+    await expect(badge.locator('.sidebar-unread')).toHaveText('4');
+    await badge.click();
+    const panel = reader.getByRole('dialog', { name: 'Notificaciones' });
+    const tabs = panel.getByRole('tablist');
+    const mine = tabs.getByRole('tab', { name: 'Para mí' });
+    const menu = panel.getByRole('button', { name: 'Opciones de notificaciones' });
+    await expect(panel.getByRole('listitem')).toHaveCount(4);
+    expect(await panel.boundingBox()).toMatchObject({ x: 860, y: 0, width: 420, height: 800 });
+    await expect(panel.getByText('Ana te asignó una tarea')).toHaveCount(2);
+    await expect(panel.getByText('Tarea pendiente', { exact: true })).toHaveCount(3);
+    await reader.screenshot({ path: info.outputPath('bandeja-escritorio.png'), animations: 'disabled' });
+    await reader.setViewportSize({ width: 390, height: 844 });
+    expect(await panel.boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+    await reader.screenshot({ path: info.outputPath('bandeja-movil.png'), animations: 'disabled' });
+    await reader.setViewportSize({ width: 1280, height: 800 });
+    await mine.focus(); await reader.keyboard.press('ArrowRight');
+    await reader.keyboard.press('Enter');
+    await expect(tabs.getByRole('tab', { name: 'Mis agentes' })).toHaveAttribute('aria-selected', 'true');
+    await expect(panel.getByRole('listitem')).toHaveCount(2);
+    await expect(panel).toContainText('El agente recibe los avisos en su bandeja. Si tiene una suscripción activa, también le avisamos al instante.');
+    await expect(panel.getByRole('button', { name: 'Marcar como leída' })).toHaveCount(0);
+    await panel.getByRole('combobox', { name: 'Agente' }).selectOption(claude.clientId);
+    await expect(panel.getByRole('listitem')).toHaveCount(1);
+    await expect(panel).toContainText('Para Claude Code');
+    await panel.getByRole('combobox', { name: 'Estado' }).selectOption('pending');
+    await expect(panel.getByText('Tarea pendiente', { exact: true })).toBeVisible();
+    await panel.getByRole('combobox', { name: 'Agente' }).selectOption(codex.clientId);
+    await expect(panel.getByText('Para Codex', { exact: true })).toBeVisible();
+    await expect(panel.getByRole('option', { name: 'Pendientes' })).toHaveCount(0);
+    await panel.getByRole('combobox', { name: 'Agente' }).selectOption('');
+    await expect(panel.getByRole('listitem')).toHaveCount(2);
+    await reader.emulateMedia({ colorScheme: 'dark' });
+    await reader.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    await reader.screenshot({ path: info.outputPath('bandeja-agentes-oscura.png'), animations: 'disabled' });
+    await panel.getByRole('link', { name: 'Ver comentario' }).click();
+    await expect(reader.locator('.comment-highlighted')).toContainText('Actualiza la documentación de la API');
+    expect((await codex.tool<NotificationPage>('list_notifications', {})).items).toMatchObject([{ readAt: null }]);
+    expect((await claude.tool<NotificationPage>('list_notifications', {})).unread).toBe(1);
+    await expect(badge.locator('.sidebar-unread')).toHaveText('4');
+    await badge.click();
+    await panel.getByRole('button', { name: 'Posponer' }).click();
+    await reader.getByRole('menuitem', { name: 'Una hora' }).click();
+    await expect(panel).toContainText('Recordatorio pospuesto una hora.');
+    await expect(panel.getByRole('listitem')).toHaveCount(3);
+    await tabs.getByRole('tab', { name: 'Todas', exact: true }).click();
+    await panel.getByRole('combobox', { name: 'Estado' }).selectOption('pending');
+    await expect(panel.getByRole('listitem')).toHaveCount(3);
+    await menu.click(); await reader.getByRole('menuitem', { name: 'Marcar mis avisos como leídos' }).click();
+    await expect(panel.locator('.notification-unread')).toHaveCount(1);
+    await panel.getByRole('combobox', { name: 'Estado' }).selectOption('unread');
+    await expect(panel.getByRole('listitem')).toHaveCount(3);
+    await menu.click(); await reader.getByRole('menuitem', { name: 'Marcar mis avisos como leídos' }).click();
+    await expect(panel.getByRole('listitem')).toHaveCount(2);
+    await reader.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(badge).toBeFocused();
+    await expect(badge.locator('.sidebar-unread')).toHaveCount(0);
+    await reader.setViewportSize({ width: 390, height: 844 });
+    const hamburger = reader.getByRole('button', { name: 'Abrir navegación', exact: true });
+    await expect(hamburger).not.toHaveAttribute('data-unread', 'true');
+    expect((await codex.tool<NotificationPage>('list_notifications', {})).unread).toBe(1);
+    expect((await claude.tool<NotificationPage>('list_notifications', {})).unread).toBe(1);
+    await hamburger.click(); await badge.click();
+    await tabs.getByRole('tab', { name: 'Mis agentes' }).click();
+    await expect(panel.getByRole('listitem')).toHaveCount(2);
+    expect(await panel.boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+    const agentNotice = (await codex.tool<NotificationPage>('list_notifications', { unreadOnly: true })).items[0];
+    await codex.tool('mark_notification_read', { id: agentNotice.id });
+    await menu.click(); await reader.getByRole('menuitem', { name: 'Actualizar', exact: true }).click();
+    await expect(panel.getByRole('listitem').filter({ hasText: 'Para Codex' })).toContainText('Leída');
+    await expect(panel.locator('.notification-unread')).toHaveCount(1);
+    await menu.click(); await reader.getByRole('menuitem', { name: 'Sonidos y correo' }).click();
+    await expect(reader.getByText('Los correos por menciones a tus agentes llegan a tu dirección de correo.')).toBeVisible();
+  } finally { await context.close(); await transport.dispose(); }
+});
+
+test('loading and failed requests have distinct accessible states and retry reaches the correct empty inbox', async ({ page }) => {
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.219' });
+  await registerTestAccount(page.request, person('Ana'));
+  const workspace = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Espacio nuevo' });
+  await page.goto(url('/app?workspace=' + workspace.id));
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/notifications?*', async route => {
+    await held;
+    await route.fulfill({ status: 503, json: { error: { message: 'Error temporal de prueba' } } });
+  }, { times: 1 });
+  await page.getByRole('button', { name: 'Notificaciones', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Notificaciones' });
+  await expect(panel.getByText('Cargando…')).toBeVisible();
+  await expect(panel.getByText('Sin notificaciones para ti')).toHaveCount(0);
+  release();
+  await expect(panel.getByRole('alert')).toHaveText('Error temporal de prueba');
+  await expect(panel.getByText('Sin notificaciones para ti')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(panel.getByText('Sin notificaciones para ti')).toBeVisible();
+  await panel.getByRole('tab', { name: 'Mis agentes' }).click();
+  await expect(panel.getByText('Sin notificaciones para tus agentes')).toBeVisible();
+  await panel.getByRole('button', { name: 'Opciones de notificaciones' }).click();
+  await page.getByRole('menuitem', { name: 'Cómo funciona' }).click();
+  const help = panel.getByRole('region', { name: 'Cómo funciona' });
+  await expect(help).toContainText('El punto del menú');
+  await expect(help).toBeFocused();
+});

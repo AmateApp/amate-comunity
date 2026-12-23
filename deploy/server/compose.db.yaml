@@ -1,0 +1,10 @@
+# Only for running web and collab directly on the host.
+services:
+  db:
+    ports: ["127.0.0.1:${DB_PORT_LOCAL:-55322}:5432"]
+  redis:
+    ports: ["127.0.0.1:${REDIS_PORT_LOCAL:-56379}:6379"]
+  mail:
+    ports: ["127.0.0.1:${SMTP_PORT_LOCAL:-11025}:1025"]
+  storage:
+    ports: ["127.0.0.1:${STORAGE_PORT_LOCAL:-53900}:3900"]

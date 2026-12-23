@@ -1,0 +1,274 @@
+import { randomUUID } from 'node:crypto';
+import { test, expect, request as apiRequest, type APIRequestContext } from '@playwright/test';
+import { acceptTestInvitation, registerTestAccount } from '../support/email-accounts';
+import { authorizeAgent } from '../support/mcp-agent';
+import type { CommentEntry, CommentsPage, CommentTarget } from '../../apps/web/src/lib/comment-types';
+
+const webUrl = process.env.WEB_URL;
+if (!webUrl || !['localhost', '127.0.0.1'].includes(new URL(webUrl).hostname)) throw new Error('Comment tests require disposable local services.');
+const origin = new URL(webUrl).origin;
+const url = (path: string) => new URL(path, origin).toString();
+async function api<T>(request: APIRequestContext, path: string, method = 'GET', data?: unknown): Promise<T> {
+  const response = await request.fetch(url(path), { method, ...(method !== 'GET' ? { headers: { Origin: origin }, data } : {}) });
+  expect(response.ok(), await response.text()).toBeTruthy();
+  return await response.json() as T;
+}
+const identity = (name: string) => ({ name, email: `comments-${randomUUID()}@example.test`, password: `Comments-${randomUUID()}!` });
+
+test('people and consented MCP agents mention each other, reply, react, edit and preserve deleted thread context', async ({ page, browser }, info) => {
+  test.setTimeout(120_000);
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.231' });
+  await registerTestAccount(page.request, identity('Olga'));
+  const readerContext = await browser.newContext({ locale: 'es-ES', extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.232' } });
+  const transport = await apiRequest.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.233' } });
+  try {
+    const person = identity('Rita');
+    await registerTestAccount(readerContext.request, person);
+    const workspace = await api<{ id: string; name: string }>(page.request, '/api/workspaces', 'POST', { name: 'Conversaciones' });
+    const markdown = '# Una idea compartida\n\nEl contenido del documento permanece independiente.';
+    const document = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Conversación de equipo', markdown });
+    const base = `/api/documents/${document.id}/comments`;
+    await api(page.request, `/api/workspaces/${workspace.id}/invitations`, 'POST', { email: person.email, role: 'viewer' });
+    await acceptTestInvitation(readerContext.request, person.email);
+    const agent = await authorizeAgent(page.context(), transport, workspace, 'Codex', 233);
+    const profile = await agent.tool<{ image: string; imageSource: string }>('update_my_profile', { avatar: Array(16).fill('0444400000044440') });
+    expect(profile.imageSource).toBe('agent');
+    const automated = await agent.tool<CommentEntry>('create_comment', { documentId: document.id, id: randomUUID(), body: 'Revisión del agente.' });
+    expect(automated.author).toMatchObject({ kind: 'agent', name: 'Codex' });
+    const path = `/app?workspace=${workspace.id}&document=${document.id}`;
+    await page.goto(url(path));
+    await page.clock.install();
+    await page.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
+    const conversation = page.getByRole('region', { name: 'Comentarios del documento', exact: true });
+    await expect(conversation.locator('[data-comment-id]')).toHaveCount(1);
+    const agentCard = conversation.locator('[data-comment-id="' + automated.id + '"]');
+    await expect(agentCard.locator('.comment-agent-badge')).toHaveText('Agente de IA de Olga');
+    await expect(agentCard.locator('.comment-avatar img')).toHaveAttribute('src', profile.image);
+    await agentCard.hover();
+    await agentCard.getByRole('button', { name: 'Agregar reacción' }).click();
+    await page.getByLabel('Buscar emojis').fill('girasol');
+    await page.locator('.reaction-picker .label-emoji-option').filter({ hasText: /^🌻$/ }).click();
+    await expect(agentCard.getByRole('button', { name: 'Reaccionar con 🌻' })).toHaveAttribute('aria-pressed', 'true');
+    const composer = conversation.getByRole('combobox', { name: 'Tu comentario', exact: true });
+    await composer.fill('@Cod');
+    await conversation.getByRole('option', { name: /Codex/ }).click();
+    await composer.fill('@Codex ¿Puedes revisar esta idea?');
+    await conversation.getByRole('button', { name: 'Comentar', exact: true }).click();
+    await expect(conversation.locator('[data-comment-id]')).toHaveCount(2);
+    const human = (await api<CommentsPage>(page.request, base)).items.find(item => item.author.kind === 'human')!;
+    expect(human.mentions).toEqual([expect.objectContaining({ key: automated.author.key, name: 'Codex', start: 0, end: 6 })]);
+    const humanCard = conversation.locator(`[data-comment-id="${human.id}"]`);
+    await expect(humanCard.locator('.comment-mention')).toHaveText('@Codex');
+    const mentioned = (await agent.tool<{ items: CommentTarget[] }>('list_comment_mention_targets', { documentId: document.id, query: 'Rita' })).items[0];
+    const reply = await agent.tool<CommentEntry>('create_comment', { documentId: document.id, id: randomUUID(), parentId: human.id, body: '@Rita La revisión está lista.', mentions: [{ key: mentioned.key, start: 0, end: 5 }] });
+    // The separate conversation refresh does not reload or edit the document.
+    await expect(conversation.getByRole('button', { name: 'Actualizar conversación', exact: true })).toHaveCount(0);
+    await expect(conversation.locator('.comments-heading span')).toHaveCount(0);
+    await page.clock.fastForward(30_001);
+    await conversation.getByRole('button', { name: 'Ver respuestas (1)', exact: true }).click();
+    await expect(conversation.locator(`[data-comment-id="${reply.id}"]`)).toContainText('La revisión está lista.');
+    await conversation.locator(`[data-comment-id="${reply.id}"]`).hover();
+    await conversation.locator(`[data-comment-id="${reply.id}"]`).getByRole('button', { name: 'Responder', exact: true }).click();
+    await conversation.getByRole('combobox', { name: 'Tu respuesta', exact: true }).fill('Gracias por revisarlo.');
+    await conversation.getByRole('button', { name: 'Publicar respuesta', exact: true }).click();
+    await expect(conversation.locator('.comment-body').filter({ hasText: 'Gracias por revisarlo.' })).toBeVisible();
+    const nested = (await api<CommentsPage>(page.request, `${base}?rootId=${human.id}`)).items.find(item => item.body === 'Gracias por revisarlo.')!;
+    await expect(conversation.locator(`.comment-replies > .comment-branch > [data-comment-id="${nested.id}"]`)).toBeVisible();
+    expect(nested).toMatchObject({ parentId: reply.id, rootId: human.id, depth: 2 });
+
+    const reaction = humanCard.getByRole('button', { name: 'Reaccionar con 👍', exact: true });
+    await humanCard.hover();
+    await reaction.click();
+    await expect(reaction).toHaveAttribute('aria-pressed', 'true');
+    const agentReaction = await agent.tool<CommentEntry>('set_comment_reaction', { documentId: document.id, commentId: human.id, emoji: '👍', active: true });
+    expect(agentReaction.reactions.find(item => item.emoji === '👍')?.count).toBe(2);
+    const reader = await readerContext.newPage();
+    await reader.goto(url(path));
+    await expect(reader.getByLabel('Contenido del documento, solo lectura', { exact: true })).toHaveAttribute('contenteditable', 'false');
+    await reader.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
+    const readerConversation = reader.getByRole('region', { name: 'Comentarios del documento', exact: true });
+    const readerComposer = readerConversation.getByRole('combobox', { name: 'Tu comentario', exact: true });
+    await readerComposer.fill('@Olg');
+    await expect(readerConversation.getByRole('option', { name: 'Olga Persona', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await readerComposer.press('Enter');
+    await readerComposer.fill('@Olga También puedo participar como lectora.');
+    await readerConversation.getByRole('button', { name: 'Comentar', exact: true }).click();
+    await expect(readerConversation.locator('[data-comment-id]').filter({ hasText: 'También puedo participar' })).toBeVisible();
+    expect(await readerConversation.locator(`[data-comment-id="${human.id}"]`).getByRole('button', { name: 'Eliminar comentario', exact: true }).count()).toBe(0);
+
+    await humanCard.hover();
+    await humanCard.getByRole('button', { name: 'Editar comentario', exact: true }).click();
+    await humanCard.getByRole('combobox', { name: 'Editar comentario', exact: true }).fill('@Codex ¿Puedes revisar el cambio final?');
+    await api(page.request, `${base}/${human.id}`, 'PATCH', { expectedRevision: 0, body: '@Codex Cambio desde otra sesión.', mentions: human.mentions.map(({ key, start, end }) => ({ key, start, end })) });
+    await page.clock.fastForward(30_001);
+    await humanCard.getByRole('button', { name: 'Guardar comentario', exact: true }).click();
+    await expect(humanCard).toContainText('El comentario cambió.');
+    await expect(humanCard.getByRole('combobox', { name: 'Editar comentario', exact: true })).toHaveValue('@Codex ¿Puedes revisar el cambio final?');
+    await humanCard.getByRole('button', { name: 'Cancelar', exact: true }).click();
+    await humanCard.hover();
+    await humanCard.getByRole('button', { name: 'Editar comentario', exact: true }).click();
+    await humanCard.getByRole('combobox', { name: 'Editar comentario', exact: true }).fill('@Codex ¿Puedes revisar el cambio final?');
+    await humanCard.getByRole('button', { name: 'Guardar comentario', exact: true }).click();
+    await expect(humanCard.locator('.comment-body')).toContainText('cambio final');
+    await expect(humanCard.locator('.comment-mention')).toHaveText('@Codex');
+    await humanCard.hover();
+    await humanCard.getByRole('button', { name: 'Eliminar comentario', exact: true }).click();
+    await humanCard.getByRole('button', { name: 'Confirmar eliminación', exact: true }).click();
+    await expect(humanCard).toContainText('Comentario eliminado');
+    await expect(conversation.locator(`[data-comment-id="${nested.id}"]`)).toContainText('Gracias por revisarlo.');
+    expect((await api<{ markdown: string }>(page.request, `/api/documents/${document.id}`)).markdown).toBe(markdown);
+
+    const forged = await page.request.post(url(base), { headers: { Origin: origin }, data: { id: randomUUID(), body: 'Suplantar', actorKind: 'agent' } });
+    expect(forged.status()).toBe(400);
+    const crossOrigin = await page.request.post(url(base), { headers: { Origin: 'https://another.example' }, data: { id: randomUUID(), body: 'CSRF' } });
+    expect(crossOrigin.status()).toBe(403);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Opciones del documento', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Comentarios', exact: true }).click();
+    await expect(conversation).toBeVisible();
+    expect(await page.evaluate(() => window.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: info.outputPath('document-comments-mobile.png'), fullPage: true });
+  } finally { await readerContext.close(); await transport.dispose(); }
+});
+
+test('drawing and clearing a profile picture updates past comments and preserves initials', async ({ page }) => {
+  await registerTestAccount(page.request, identity('Ana Luz'));
+  const space = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Diseño' });
+  const doc = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: space.id, title: 'Notas' });
+  const path = '/api/documents/' + doc.id + '/comments';
+  await api(page.request, path, 'POST', { id: randomUUID(), body: 'Mi primer comentario' });
+  const profile = url('/app?view=settings&tab=profile&workspace=' + space.id);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(profile);
+  await page.getByRole('button', { name: 'Dibujar avatar' }).click();
+  const grid = page.getByRole('button', { name: 'Fila 1, columna 1', exact: true });
+  await grid.press('ArrowDown');
+  await page.keyboard.press('Space');
+  const save = page.getByRole('button', { name: 'Guardar avatar' });
+  await expect(save).toBeEnabled();
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(save).toBeDisabled();
+  await page.getByRole('button', { name: 'Fila 4, columna 4', exact: true }).click();
+  await save.click();
+  await expect(page.getByRole('button', { name: 'Editar avatar' })).toBeVisible();
+  const picture = (await api<CommentsPage>(page.request, path)).items[0].author.image;
+  expect(picture).toMatch(/^\/api\/avatars\/[a-f0-9]{256}$/);
+  await page.reload();
+  await page.getByRole('button', { name: 'Editar avatar' }).click();
+  await page.getByRole('button', { name: 'Quitar dibujo' }).click();
+  await expect(page.getByRole('button', { name: 'Dibujar avatar' })).toBeVisible();
+  await page.goto(url('/app?workspace=' + space.id + '&document=' + doc.id));
+  await page.locator('#document-comments').scrollIntoViewIfNeeded();
+  await expect(page.locator('.comment-card .comment-avatar')).toHaveText('AL');
+});
+
+test('a delayed conversation response preserves comments posted while it was loading', async ({ page }) => {
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.235' });
+  await registerTestAccount(page.request, identity('Red lenta'));
+  const workspace = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Conexión lenta' });
+  const document = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Comentario en tránsito', markdown: 'La conversación puede tardar en cargar.' });
+  const base = `/api/documents/${document.id}/comments`;
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let held = false;
+  await page.route(`**${base}?**`, async route => {
+    const response = await route.fetch();
+    if (!held) { held = true; await gate; }
+    await route.fulfill({ response });
+  });
+  try {
+    await page.goto(url(`/app?workspace=${workspace.id}&document=${document.id}`));
+    await page.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
+    await expect.poll(() => held).toBe(true);
+    const conversation = page.getByRole('region', { name: 'Comentarios del documento', exact: true });
+    await conversation.getByRole('combobox', { name: 'Tu comentario', exact: true }).fill('Mi comentario sigue aquí.');
+    await conversation.getByRole('button', { name: 'Comentar', exact: true }).click();
+    await expect(conversation.locator('.comment-body')).toHaveText('Mi comentario sigue aquí.');
+    const delivered = page.waitForResponse(response => new URL(response.url()).pathname === base && response.request().method() === 'GET');
+    release(); await delivered;
+    await expect(conversation.getByText('Cargando comentarios…', { exact: true })).toHaveCount(0);
+    await expect(conversation.locator('.comment-body')).toHaveText('Mi comentario sigue aquí.');
+    expect((await api<CommentsPage>(page.request, base)).total).toBe(1);
+  } finally { release(); }
+});
+
+test('long conversations load bounded pages automatically for both threads and replies on mobile', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.234' });
+  await registerTestAccount(page.request, identity('Conversación larga'));
+  const workspace = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Muchos comentarios' });
+  const document = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Hilos y respuestas', markdown: 'Una página con muchas conversaciones.' });
+  const base = `/api/documents/${document.id}/comments`;
+  let root!: CommentEntry;
+  for (let index = 0; index < 23; index++) root = await api<CommentEntry>(page.request, base, 'POST', { id: randomUUID(), body: `Hilo ${index}` });
+  for (let index = 0; index < 23; index++) await api(page.request, base, 'POST', { id: randomUUID(), parentId: root.id, body: `Respuesta ${index}` });
+  const isPage = (response: { url: () => string; request: () => { method: () => string } }, replies: boolean, next: boolean) => {
+    const location = new URL(response.url());
+    return location.pathname === base && response.request().method() === 'GET' && location.searchParams.has('rootId') === replies && location.searchParams.has('cursor') === next;
+  };
+  const firstResponse = page.waitForResponse(response => isPage(response, false, false));
+  await page.goto(url(`/app?workspace=${workspace.id}&document=${document.id}`));
+  await expect(page.getByRole('link', { name: 'Ir a los comentarios', exact: true })).toBeHidden();
+  await page.getByRole('button', { name: 'Opciones del documento', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Comentarios', exact: true }).click();
+  const first = await (await firstResponse).json() as CommentsPage;
+  expect(first.items).toHaveLength(20); expect(first.nextCursor).toBeTruthy();
+  const conversation = page.getByRole('region', { name: 'Comentarios del documento', exact: true });
+  const laterResponse = page.waitForResponse(response => isPage(response, false, true));
+  await conversation.locator(':scope > .comments-load-more').scrollIntoViewIfNeeded();
+  expect(((await (await laterResponse).json()) as CommentsPage).items).toHaveLength(3);
+  await expect(conversation.locator('.comments-feed > .comment-thread')).toHaveCount(23);
+  const replyResponse = page.waitForResponse(response => isPage(response, true, false));
+  await conversation.getByRole('button', { name: 'Ver respuestas (23)', exact: true }).click();
+  expect(((await (await replyResponse).json()) as CommentsPage).items).toHaveLength(20);
+  const thread = conversation.locator('.comment-thread').filter({ has: page.locator(`[data-comment-id="${root.id}"]`) });
+  const laterReplies = page.waitForResponse(response => isPage(response, true, true));
+  await thread.locator('.comment-replies > .comments-load-more').scrollIntoViewIfNeeded();
+  expect(((await (await laterReplies).json()) as CommentsPage).items).toHaveLength(3);
+  await expect(thread.locator('.comment-replies > .comment-card')).toHaveCount(23);
+  expect(await page.evaluate(() => window.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: info.outputPath('comments-infinite-scroll-mobile.png') });
+});
+
+test('automatic refresh preserves loaded threads, replies and drafts while catching up with new pages', async ({ page }) => {
+  test.setTimeout(90_000);
+  await registerTestAccount(page.request, identity('Olga'));
+  const workspace = await api<{ id: string }>(page.request, '/api/workspaces', 'POST', { name: 'Conversación continua' });
+  const document = await api<{ id: string }>(page.request, '/api/documents', 'POST', { workspaceId: workspace.id, title: 'Ideas' });
+  const base = `/api/documents/${document.id}/comments`;
+  let root!: CommentEntry;
+  for (let index = 0; index < 23; index++) root = await api<CommentEntry>(page.request, base, 'POST', { id: randomUUID(), body: `Hilo original ${index}` });
+  for (let index = 0; index < 23; index++) await api(page.request, base, 'POST', { id: randomUUID(), parentId: root.id, body: `Respuesta original ${index}` });
+  await page.goto(url(`/app?workspace=${workspace.id}&document=${document.id}`));
+  await page.clock.install();
+  await page.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
+  const conversation = page.getByRole('region', { name: 'Comentarios del documento', exact: true });
+  await expect(conversation.locator('.comment-thread')).toHaveCount(20);
+  await conversation.locator('.comments-load-more').last().scrollIntoViewIfNeeded();
+  await expect(conversation.locator('.comment-thread')).toHaveCount(23);
+  const card = conversation.locator(`[data-comment-id="${root.id}"]`);
+  await card.hover();
+  await card.getByRole('button', { name: 'Responder', exact: true }).click();
+  const draft = conversation.getByRole('combobox', { name: 'Tu respuesta', exact: true });
+  await expect(draft).toBeFocused();
+  await expect(draft).toBeInViewport();
+  const thread = conversation.locator('.comment-thread').filter({ has: page.locator(`[data-comment-id="${root.id}"]`) });
+  await thread.locator('.comments-load-more').scrollIntoViewIfNeeded();
+  await expect(thread.locator('.comment-replies [data-comment-id]')).toHaveCount(23);
+  await thread.getByRole('combobox', { name: 'Tu respuesta', exact: true }).fill('Mi borrador permanece');
+  await conversation.getByText('Una conversación para personas y agentes.', { exact: true }).click();
+  for (let index = 0; index < 45; index++) await api(page.request, base, 'POST', { id: randomUUID(), body: `Nuevo hilo ${index}` });
+  for (const count of [43, 63, 68]) {
+    await page.clock.fastForward(30_001);
+    await expect(conversation.locator('.comment-thread')).toHaveCount(count);
+  }
+  await expect(thread.getByRole('combobox', { name: 'Tu respuesta', exact: true })).toHaveValue('Mi borrador permanece');
+  await api(page.request, `${base}/${root.id}`, 'PATCH', { expectedRevision: 0, body: 'Hilo actualizado automáticamente', mentions: [] });
+  await api(page.request, base, 'POST', { id: randomUUID(), parentId: root.id, body: 'Nueva respuesta automática' });
+  await card.scrollIntoViewIfNeeded(); await expect(card).toBeInViewport();
+  await page.clock.fastForward(30_001);
+  await expect(card).toContainText('Hilo actualizado automáticamente');
+  await expect(thread.locator('.comment-replies [data-comment-id]')).toHaveCount(24);
+  await expect(thread.getByRole('combobox', { name: 'Tu respuesta', exact: true })).toHaveValue('Mi borrador permanece');
+});

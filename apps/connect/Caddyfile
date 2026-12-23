@@ -1,0 +1,82 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	# Preserve this order. "proxy" is also used for probes on the Compose network.
+	route {
+		request_header -X-Amate-Publish
+		# The ChatGPT loopback callback returns to the original localhost session.
+		@callback {
+			host 127.0.0.1
+			path /api/scriba/oauth/openai
+			expression `"{$AMATE_PROTO}" == "http"`
+		}
+		redir @callback http://{$AMATE_AUTHORITY}{uri} 307
+		@unknown not host {$AMATE_HOST} proxy
+		respond @unknown 421
+		@insecure expression `"{$AMATE_PROTO}" == "https" && {http.request.host} != "proxy" && {http.request.header.X-Forwarded-Proto} != "https"`
+		respond @insecure 403
+
+		@socket {
+			path /collab /collab/*
+			header Upgrade websocket
+		}
+		reverse_proxy @socket collab:1234
+
+		@private path /collab /collab/* /api/maintenance/jobs /api/notifications/dispatch /api/internal/*
+		respond @private 404
+
+		# OAuth, links and cookies always use the configured origin.
+		reverse_proxy web:3000 {
+			header_up Host {$AMATE_AUTHORITY}
+			header_up X-Forwarded-Host {$AMATE_AUTHORITY}
+			header_up X-Forwarded-Proto {$AMATE_PROTO}
+			header_up -Forwarded
+			header_up -X-Real-IP
+		}
+	}
+}
+
+# Separate loopback listener for a trusted TLS terminator. Never proxy the
+# workspace, auth, MCP, internal actions or collaboration on this listener.
+:8082 {
+	route {
+		@wrong not host {$AMATE_PUBLISH_HOST:disabled.invalid}
+		respond @wrong 421
+		@plaintext not header X-Forwarded-Proto https
+		respond @plaintext 403
+		@action header Next-Action *
+		respond @action 403
+		@home {
+			method GET HEAD
+			path /
+			expression `"{$AMATE_PUBLISH_WORKSPACE:}" != ""`
+		}
+		redir @home /help/{$AMATE_PUBLISH_WORKSPACE:} 302
+		@read {
+			method GET HEAD
+			path_regexp reader ^/(help/[a-f0-9-]+(/docs/[a-f0-9-]+(/(assets|apps)/[A-Za-z0-9.-]+)?)?|_next/static/[A-Za-z0-9_./~@+%\[\]()-]+|brand/[A-Za-z0-9_./-]+|theme-init\.js|icon\.svg)$
+		}
+		@unlock {
+			method POST
+			path_regexp unlock ^/help/[a-f0-9-]+/unlock$
+		}
+		@badpath path_regexp traversal (\.\.|%2[eEfF]|%5[cC])
+		respond @badpath 404
+		request_header -Authorization
+		request_header -Forwarded
+		request_header -X-Real-IP
+		request_header -X-HTTP-Method-Override
+		request_header -X-Middleware-Subrequest
+		request_header X-Amate-Publish separate
+		reverse_proxy @read web:3000 {
+			header_up X-Forwarded-Proto https
+		}
+		reverse_proxy @unlock web:3000 {
+			header_up X-Forwarded-Proto https
+		}
+		respond 404
+	}
+}

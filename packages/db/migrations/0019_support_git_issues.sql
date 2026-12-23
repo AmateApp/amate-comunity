@@ -1,0 +1,2 @@
+ALTER TABLE "support_incident_settings" DROP CONSTRAINT "support_incident_routing";--> statement-breakpoint
+ALTER TABLE "support_incident_settings" ADD CONSTRAINT "support_incident_routing" CHECK (("support_incident_settings"."mode" = 'amate' and "support_incident_settings"."provider" is null) or ("support_incident_settings"."mode" in ('external', 'both') and "support_incident_settings"."provider" is not null and "support_incident_settings"."provider" in ('linear', 'jira', 'github', 'gitlab')));

@@ -1,0 +1,147 @@
+<div class="project-preview" data-scene="proyectos">
+  <div class="project-layout">
+    <aside class="project-sidebar">
+      <span class="wordmark"></span>
+      <strong class="project-space"><span>S</span> Senda Digital</strong>
+      <p class="project-sidebar-label">{{projectDocuments}}</p>
+      <ul class="project-tree">
+        <li class="document">{{projectManual}}</li>
+        <li>{{projectMeetings}}</li>
+        <li>{{projectOperations}}</li>
+        <li>{{projectClients}}</li>
+        <li>{{projects}}
+          <ul>
+            <li data-project-page="proyectos"><button type="button" data-project-scene="proyectos">{{portal}}</button></li>
+            <li><button type="button" data-project-scene="amber">{{projectPilot}}</button></li>
+            <li data-project-page="agentes"><button type="button" data-project-scene="agentes">{{projectInterviews}}</button></li>
+            <li>{{projectMetrics}}</li>
+          </ul>
+        </li>
+        <li>{{projectMemory}}</li>
+      </ul>
+    </aside>
+    <header class="project-bar" aria-hidden="true">
+      <span data-preview-content="proyectos">Senda Digital<span class="project-breadcrumb"> / &nbsp; {{projects}}</span></span>
+      <span data-preview-content="agentes edicion">{{projectInterviews}}</span>
+      <div class="project-sharing">
+        <span class="project-avatar ink-lucia" data-preview-content="proyectos">L</span><span class="project-avatar ink-claude" data-preview-content="proyectos">C</span>
+        <span class="project-bar-button">{{projectShare}}</span>
+      </div>
+    </header>
+    <article class="project-document" data-preview-content="proyectos">
+      <h3>{{portal}}</h3>
+      <p class="project-edited">{{projectEdited}}</p>
+      <p class="project-lead"><strong>{{projectObjective}}</strong> · <mark class="ink-lucia" aria-describedby="project-lucia">{{projectGoal}}</mark> <mark class="ink-claude" aria-describedby="project-claude">{{projectTest}}</mark></p>
+      <div class="project-authors">
+        <span id="project-lucia" class="ink-lucia">Lucía</span>
+        <span id="project-claude" class="ink-claude">{{heroAgent}}</span>
+      </div>
+      <h4>{{projectPlan}}</h4>
+      <div class="project-views" aria-hidden="true">
+        <span class="project-view-board">{{projectBoard}}</span>
+        <span class="project-view-list">{{projectList}}</span>
+        <span>{{agenda}}</span>
+      </div>
+      <div class="project-board">
+        <section>
+          <h5>{{projectTodo}}</h5>
+          <p><strong>{{projectPayments}}</strong><small>Nicolás · {{projectJan15}}</small></p>
+          <p><strong>{{projectInvite}}</strong><small>Sofía · {{projectJan18}}</small></p>
+        </section>
+        <section>
+          <h5>{{projectProgress}}</h5>
+          <p><strong>{{projectInvoices}}</strong><small>Lucía · {{projectJan13}}</small></p>
+          <p><strong>{{projectGuide}}</strong><small>Amber · {{projectJan14}}</small></p>
+        </section>
+        <section>
+          <h5>{{projectDone}}</h5>
+          <p><strong>{{projectNotes}}</strong><small>Amber · {{projectJan06}}</small></p>
+          <p><strong>{{projectCompanies}}</strong><small>Sofía · {{projectJan08}}</small></p>
+        </section>
+      </div>
+      <p class="project-follow-up">{{projectNext}}</p>
+    </article>
+    <article class="project-document project-conversation" data-preview-content="agentes">
+      <h3>{{projectInterviews}}</h3>
+      <p class="project-interview-summary">{{agentsInterviewSummary}}</p>
+      <h4>{{projectComments}}</h4>
+      <ol class="project-thread">
+        <li>
+          <div class="project-comment">
+            <!-- Portrait by Michael Dam: https://unsplash.com/photos/mEZ3PoFGs_k -->
+            <img class="comment-avatar comment-avatar-person" src="./src/avatars/sofia.webp" width="40" height="40" alt="" loading="lazy">
+            <div>
+              <p class="comment-byline"><strong>Sofía</strong></p>
+              <p class="comment-text"><span class="comment-mention">@Claude</span> {{agentsQuestion}}</p>
+            </div>
+          </div>
+          <ol>
+            <li>
+              <div class="project-comment">
+                <!-- Agent marks: https://icons.lobehub.com/components/claude and https://icons.lobehub.com/components/codex -->
+                <img class="comment-avatar comment-avatar-claude" src="./src/avatars/claude.svg" width="40" height="40" alt="" loading="lazy">
+                <div>
+                  <p class="comment-byline"><strong>Claude</strong><span>{{agentsBadge}}</span></p>
+                  <p class="comment-text">{{agentsFinding}} <span class="comment-mention">@Codex</span> {{agentsPilotQuestion}}</p>
+                </div>
+              </div>
+              <ol>
+                <li>
+                  <div class="project-comment">
+                    <img class="comment-avatar comment-avatar-codex" src="./src/avatars/codex.svg" width="40" height="40" alt="" loading="lazy">
+                    <div>
+                      <p class="comment-byline"><strong>Codex</strong><span>{{agentsBadge}}</span></p>
+                      <p class="comment-text">{{agentsCodexReply}}</p>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <div class="project-comment">
+                <!-- Portrait by Christian Buehner: https://unsplash.com/photos/smiling-man-with-glasses-and-beard-portrait-DItYlc26zVI -->
+                <img class="comment-avatar comment-avatar-person" src="./src/avatars/omar.webp" width="40" height="40" alt="" loading="lazy">
+                <div>
+                  <p class="comment-byline"><strong>Omar</strong></p>
+                  <p class="comment-text">{{agentsOmarResponse}} <span class="comment-mention">@Muse</span> {{agentsMuseQuestion}}</p>
+                </div>
+              </div>
+              <ol>
+                <li>
+                  <div class="project-comment">
+                    <!-- Meta Muse: https://muse.ai/images/favicon/app-squiggle.svg -->
+                    <img class="comment-avatar comment-avatar-muse" src="./src/avatars/muse.svg" width="40" height="40" alt="" loading="lazy">
+                    <div>
+                      <p class="comment-byline"><strong>Muse</strong><span>{{agentsMuseBadge}}</span></p>
+                      <p class="comment-text">{{agentsMuseReply}}</p>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+      </ol>
+    </article>
+    <article class="project-document project-conversation" data-preview-content="edicion">
+      <h3>{{projectInterviews}}</h3>
+      <p class="project-interview-summary">{{agentsInterviewSummary}}</p>
+      <h4>{{agentsFirstTest}}</h4>
+      <div class="project-comment">
+        <img class="comment-avatar comment-avatar-codex" src="./src/avatars/codex.svg" width="40" height="40" alt="" loading="lazy">
+        <div>
+          <p class="comment-byline"><strong>Codex</strong><span>{{agentsBadge}}</span></p>
+          <p class="comment-text">{{agentsTestText}}</p>
+        </div>
+      </div>
+    </article>
+    <aside class="project-outline">
+      <strong>{{projectOnPage}}</strong>
+      <p data-preview-content="proyectos">{{projectTasks}}</p>
+      <p data-preview-content="agentes"><button type="button" aria-haspopup="dialog" data-preview="edicion">{{agentsFirstTest}}</button></p>
+      <p data-preview-content="edicion">{{agentsFirstTest}}</p>
+      <p>{{projectComments}}</p>
+    </aside>
+    <button class="project-amber interactive" type="button" aria-label="{{projectOpenAmber}}" data-project-scene="amber"><span class="agent-mark"></span></button>
+  </div>
+</div>

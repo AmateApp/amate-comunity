@@ -1,0 +1,103 @@
+# Local overlay for Amate Server. Only source and configuration enter
+# the containers. Linux dependencies and the Next dev cache live in Docker.
+x-workspace: &workspace
+  - dev-workspace:/workspace
+  - ./package.json:/workspace/package.json:ro
+  - ./pnpm-workspace.yaml:/workspace/pnpm-workspace.yaml:ro
+  - ./pnpm-lock.yaml:/workspace/pnpm-lock.yaml:ro
+  - ./.npmrc:/workspace/.npmrc:ro
+  - ./tsconfig.base.json:/workspace/tsconfig.base.json:ro
+  - ./LICENSE:/workspace/LICENSE:ro
+  - ./NOTICE.md:/workspace/NOTICE.md:ro
+  - ./apps/app-runtime/package.json:/workspace/apps/app-runtime/package.json:ro
+  - ./apps/app-runtime/origins.mjs:/workspace/apps/app-runtime/origins.mjs:ro
+  - ./apps/app-runtime/origins.d.mts:/workspace/apps/app-runtime/origins.d.mts:ro
+  - ./apps/web/package.json:/workspace/apps/web/package.json:ro
+  - ./apps/web/tsconfig.json:/workspace/apps/web/tsconfig.json:ro
+  - ./apps/web/next.config.ts:/workspace/apps/web/next.config.ts:ro
+  - ./apps/web/postcss.config.mjs:/workspace/apps/web/postcss.config.mjs:ro
+  - ./apps/web/src:/workspace/apps/web/src:ro
+  - ./apps/web/scripts:/workspace/apps/web/scripts:ro
+  - ./apps/web/public:/workspace/apps/web/public
+  - ./apps/web/.models:/workspace/apps/web/.models
+  - ./apps/collab/package.json:/workspace/apps/collab/package.json:ro
+  - ./apps/collab/tsconfig.json:/workspace/apps/collab/tsconfig.json:ro
+  - ./apps/collab/src:/workspace/apps/collab/src:ro
+  - ./packages/editor/package.json:/workspace/packages/editor/package.json:ro
+  - ./packages/editor/src:/workspace/packages/editor/src:ro
+  - ./packages/storage/package.json:/workspace/packages/storage/package.json:ro
+  - ./packages/storage/src:/workspace/packages/storage/src:ro
+  - ./packages/db/package.json:/workspace/packages/db/package.json:ro
+  - ./packages/db/src:/workspace/packages/db/src:ro
+  - ./packages/db/migrations:/workspace/packages/db/migrations:ro
+  - ./packages/db/access.sql:/workspace/packages/db/access.sql:ro
+  - ./infra/containers:/workspace/infra/containers:ro
+
+x-node: &node
+  image: node:24-bookworm-slim
+  user: node
+  volumes: *workspace
+  # Reopen changed manifests and restart consumers after a dependency or config change.
+  labels: { com.amate.dev-config: "${AMATE_DEV_CONFIG:-}" }
+
+services:
+  app-runtime:
+    pull_policy: build
+    volumes:
+      - ./apps/app-runtime/server.mjs:/app/apps/app-runtime/server.mjs:ro
+      - ./apps/app-runtime/bootstrap.js:/app/apps/app-runtime/bootstrap.js:ro
+      - ./apps/app-runtime/origins.mjs:/app/apps/app-runtime/origins.mjs:ro
+    labels: { com.amate.dev-config: "${AMATE_DEV_CONFIG:-}" }
+    environment:
+      AMATE_APP_BIND: 0.0.0.0
+    command: [node, --watch, server.mjs]
+  dev-deps:
+    <<: *node
+    user: root
+    working_dir: /workspace
+    environment:
+      COREPACK_HOME: /workspace/.corepack
+      CI: "true"
+    command:
+      - sh
+      - -ec
+      - |
+        install -d -o node -g node /workspace /workspace/apps/app-runtime /workspace/apps/web /workspace/apps/collab /workspace/packages/db /workspace/packages/editor /workspace/packages/storage
+        exec runuser -u node -- corepack pnpm install --frozen-lockfile
+  migrate:
+    <<: *node
+    working_dir: /workspace/apps/collab
+    command: [node, --import, /workspace/infra/containers/runtime.mjs, /workspace/infra/containers/migrate.mjs]
+    depends_on: { dev-deps: { condition: service_completed_successfully } }
+  web:
+    <<: *node
+    build: !reset null
+    working_dir: /workspace/apps/web
+    environment:
+      NODE_ENV: development
+      AMATE_MODE: development
+      AMATE_MAIL_PROVIDER: smtp
+      MAIL_FROM: Amate <amate@localhost.test>
+      SMTP_URL: smtp://mail:1025
+      RESEND_API_KEY: ""
+      NODE_OPTIONS: --import=/workspace/infra/containers/runtime.mjs
+      NEXT_TELEMETRY_DISABLED: "1"
+      # The public loopback origin resolves to the container during JWT verification.
+      AMATE_MCP_JWKS_URL: http://127.0.0.1:3000/api/auth/jwks
+      # Next's route directory watcher is separate from Turbopack's module watcher.
+      WATCHPACK_POLLING: "1500"
+    command: [sh, -ec, "node --import tsx scripts/build-application-engine.ts && node --import tsx scripts/build-offline.ts && exec node_modules/.bin/next dev --hostname 0.0.0.0 --port 3000"]
+  collab:
+    <<: *node
+    environment: { AMATE_MODE: development }
+    build: !reset null
+    working_dir: /workspace/apps/collab
+    command: [node, --watch, --import, /workspace/infra/containers/runtime.mjs, --import, tsx, src/index.ts]
+  maintenance:
+    image: node:24-bookworm-slim
+    user: node
+    volumes: [./infra/containers:/workspace/infra/containers:ro]
+    command: [node, --watch, /workspace/infra/containers/maintenance.mjs, --loop]
+
+volumes:
+  dev-workspace:

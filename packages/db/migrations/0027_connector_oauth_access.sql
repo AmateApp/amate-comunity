@@ -1,0 +1,1 @@
+ALTER TABLE "support_incident_connections" ADD COLUMN "read_only_grant" boolean DEFAULT false NOT NULL;

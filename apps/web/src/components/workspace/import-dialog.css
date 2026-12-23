@@ -1,0 +1,28 @@
+.import-sources { display: grid; gap: 8px; }
+.import-sources button { display: flex; gap: 14px; align-items: center; text-align: start; padding: 14px; border: 1px solid var(--border); border-radius: 8px; }
+.import-sources button:hover, .notion-pages label:hover { background: var(--color-muted); }
+.import-sources svg { width: 20px; flex: none; color: var(--accent); }
+.import-sources button > svg:last-child { width: 15px; margin-inline-start: auto; }
+.import-sources strong, .import-sources small { display: block; }
+.import-sources small, .notion-token p, .notion-footer, .notion-destination, .notion-select { font-size: 12px; color: var(--muted-text); }
+.notion-connection, .notion-select, .notion-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.notion-connection strong { overflow-wrap: anywhere; }
+.notion-connection { flex-wrap: wrap; gap: 4px; }
+.notion-connection strong { margin-inline-end: auto; }
+.notion-search, .notion-pages :is(label,a,span), .notion-select label, .notion-destination, .notion-footer button { display: flex; align-items: center; gap: 9px; }
+.notion-search, .notion-token input { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+.notion-search { margin: 10px 0 5px; }
+.notion-search input { flex: 1; min-width: 0; }
+.notion-pages { max-height: min(36svh, 320px); overflow: auto; }
+.notion-pages :is(label,a,span) { padding: 7px 3px; overflow-wrap: anywhere; }
+.notion-pages :is(label,a), .notion-select label, .notion-token summary { cursor: pointer; }
+.notion-pages :is(input,svg) { flex-shrink: 0; }
+.notion-pages small { display: block; padding: 0 4px 8px 25px; }
+.notion-pages a, .notion-footer a, .notion-token a { color: var(--accent); text-decoration: underline; }
+.notion-destination, .notion-token, .notion-footer { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14px; }
+.notion-token p { margin-block: 8px; overflow-wrap: anywhere; }
+.notion-token form, .notion-token label { display: grid; gap: 6px; }
+.notion-token form { gap: 12px; }
+.notion-advanced { margin-top: 10px; }
+.notion-footer a { margin-inline-start: auto; }
+.import-dialog .dialog-description { margin-block: 8px; }

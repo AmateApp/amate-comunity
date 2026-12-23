@@ -1,0 +1,123 @@
+.application-place { min-width: 0; margin: 1rem 0; }
+.amate-application {
+  position: relative; inset: auto; display: block; width: 100%; max-width: 100%; min-width: 0; margin: 0; padding: 0;
+  background: var(--amate-surface); color: var(--amate-foreground); border: 1px solid var(--amate-border-subtle);
+  border-radius: 11px; font: 400 14px/1.45 var(--amate-font-sans); text-align: start;
+}
+.amate-application:focus-visible { outline: 2px solid var(--amate-focus); outline-offset: 2px; }
+.amate-application:modal { position: fixed; inset: 0; margin: auto; width: min(1120px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); overflow: auto; overscroll-behavior: contain; }
+.amate-application:modal::backdrop { background: rgb(25 26 24 / .52); }
+html:has(.amate-application:modal) { overflow: hidden; }
+.amate-application .application-header, .amate-application > header { display: flex; align-items: center; gap: 8px; padding: 7px 13px; min-height: 47px; border-bottom: 1px solid var(--amate-border-subtle); }
+.application-header > svg { flex: none; color: var(--amate-muted); }
+.application-header strong { min-width: 0; font-size: 15px; overflow-wrap: anywhere; line-height: 1.3; }
+.application-spacer { flex: 1; }
+.application-icon, .application-chat-toggle { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 5px; border-radius: 6px; font-weight: 500; }
+.application-icon { width: 32px; height: 32px; padding: 0; }
+.application-icon:hover, .application-chat-toggle:hover, .application-suggestions button:hover { background: var(--amate-selected); }
+.application-menu { z-index: 52; max-width: min(265px, calc(100vw - 24px)); font: 500 13px/1.45 var(--amate-font-sans); }
+.application-menu .dropdown-item { white-space: normal; }
+.application-tabbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-inline: 15px; border-bottom: 1px solid var(--amate-border-subtle); }
+.application-tabbar [role=tablist] { display: flex; gap: 4px; }
+.application-tabbar [role=tab] { padding: 9px 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-weight: 500; color: var(--amate-muted); }
+.application-tabbar [aria-selected=true] { color: var(--amate-foreground); border-color: currentColor; }
+.application-chat-toggle { display: none; padding: 6px; }
+.application-preview, .application-result { position: relative; min-width: 0; }
+.amate-application [hidden] { display: none !important; }
+.application-result iframe { width: 100%; display: block; border: 0; margin: 0; background: var(--amate-surface); border-radius: 0 0 10px 10px; }
+.application-result iframe[data-preparing] { position: absolute; inset: 0; width: 100%; visibility: hidden; pointer-events: none; }
+.application-result iframe[data-preparing]:only-child { position: relative; }
+.application-preview:has(.application-result:empty):not(:has(.application-standby)), .application-preview:has(iframe[data-preparing]:only-child) { min-height: 180px; }
+.application-preview:has(.application-result:empty):last-child { min-height: 0; }
+.application-standby { display: grid; min-height: 180px; place-content: center; padding: 20px; text-align: center; }
+.amate-application[data-inline]:not(:modal) { border: 0; border-radius: 0; background: transparent; }
+.amate-application[data-inline]:not(:modal) .application-header { border: 0; padding-inline: 0; }
+.amate-application[data-inline]:not(:modal) iframe { border-radius: 0; }
+.amate-application[data-inline] .application-preview:not(:has(iframe:not([data-preparing]))) { min-height: var(--application-placeholder-height, var(--application-height)); }
+/* Reserve the app's own height. Keep a working preview interactive during a rebuild. */
+.application-result:has(iframe:not([data-preparing])) + .application-skeleton { display: none; }
+.application-skeleton {
+  --application-glow: var(--ws-primary, var(--amate-info));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--application-glow) 18%, var(--amate-border-subtle));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--application-glow) 5%, var(--ws-surface, var(--amate-surface)));
+}
+.application-skeleton::before, .application-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.application-skeleton::before {
+  background:
+    radial-gradient(ellipse at top left, color-mix(in srgb, var(--application-glow) 24%, transparent), transparent 68%),
+    radial-gradient(ellipse at bottom right, color-mix(in srgb, var(--application-glow) 12%, transparent), transparent 62%);
+  opacity: .6;
+}
+.application-skeleton::after {
+  inset: -75%;
+  background: linear-gradient(to bottom right,
+    transparent 39%,
+    color-mix(in srgb, var(--application-glow) 12%, transparent) 46%,
+    color-mix(in srgb, var(--application-glow) 26%, transparent) 50%,
+    transparent 60%);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .application-skeleton::before { animation: application-loading-pulse 2.8s ease-in-out infinite; }
+  .application-skeleton::after { animation: application-loading-sweep 2.8s linear infinite; }
+  .application-skeleton[data-motion-paused]::before, .application-skeleton[data-motion-paused]::after { animation-play-state: paused; }
+}
+@keyframes application-loading-pulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+@keyframes application-loading-sweep {
+  0% { transform: translate(-28%, -28%); opacity: 0; }
+  30%, 70% { opacity: 1; }
+  100% { transform: translate(28%, 28%); opacity: 0; }
+}
+.amate-application .application-inline-status { padding-block: 10px; margin: 0; font-size: 13px; color: var(--amate-muted); }
+.amate-application[data-inline] .application-standby { min-height: 0; padding: 10px 0; place-content: start; text-align: start; }
+.amate-application .application-standby p, .application-empty > p, .application-code > p { color: var(--amate-muted); margin: 0; }
+.application-empty { padding: clamp(18px, 4vw, 30px); }
+.application-empty > svg { color: var(--amate-muted); }
+.application-empty > label { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.035em; margin: 12px 0 3px; }
+.amate-prose .application-empty p { margin: 0 0 14px; }
+.application-empty textarea { display: block; width: 100%; resize: vertical; min-height: 70px; padding: 10px 12px; border: 1px solid var(--amate-border-subtle); border-radius: 7px; background: var(--amate-surface); font: inherit; }
+.application-empty-controls, .application-suggestions, .application-footer, .application-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.application-empty-controls { justify-content: space-between; margin-top: 10px; }
+.application-suggestions { gap: 4px; }
+.application-suggestions button { padding: 5px 8px; border: 1px solid var(--amate-border-subtle); border-radius: 6px; font-size: 12px; color: var(--amate-muted); }
+.application-footer { justify-content: space-between; gap: 6px; padding: 9px 14px; border-top: 1px solid var(--amate-border-subtle); }
+.application-status { font-size: 12px; color: var(--amate-muted); }
+.application-status > svg { flex: none; }
+.application-code { padding: 14px 18px; min-height: 180px; max-height: 62dvh; overflow: auto; }
+.application-code summary, .application-notice pre { font-family: var(--amate-font-mono); font-size: 12px; }
+.application-code summary, .application-notice summary { cursor: pointer; padding-block: 5px; }
+.amate-prose .application-code pre { margin: 5px 0 12px; font-size: 13px; }
+.application-notice { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin: 12px 14px; padding: 9px 12px; background: var(--amate-background); border-inline-start: 2px solid var(--amate-error); border-radius: 3px; }
+.application-notice > svg { color: var(--amate-error); margin-top: 2px; }
+.application-notice > div { min-width: 0; flex: 1; }
+.amate-application .application-notice p { margin: 3px 0; }
+.amate-application .application-notice pre { white-space: pre-wrap; margin: 5px 0; }
+.application-notice button { margin-block: 3px; }
+.application-capacity { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 14px; background: var(--amate-background); }
+.amate-application .application-capacity p { flex: 1 1 220px; margin: 0; font-size: 13px; }
+@media (max-width: 999px) { .application-chat-toggle { display: inline-flex; min-height: 40px; } }
+@media (max-width: 620px), (pointer: coarse) {
+  .application-header { gap: 4px; }
+  .amate-application .button, .application-icon, .application-tabbar button, .application-suggestions button, .application-chat-toggle { min-height: 44px; }
+  .application-icon { width: 38px; }
+  .application-empty textarea { font-size: 16px; }
+  .application-empty-controls { gap: 12px; }
+  .amate-application:modal { width: 100%; max-height: 100dvh; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+}
+.amate-application:modal .application-header { position: sticky; top: 0; z-index: 2; background: var(--amate-surface); }
+.amate-application:modal .application-footer { position: sticky; bottom: 0; z-index: 1; background: var(--amate-surface); }
+@media (max-width: 999px) {
+  .workspace-shell:has(.application-tabbar) .scriba-trigger { display: none; }
+}
