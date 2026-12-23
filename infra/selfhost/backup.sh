@@ -27,13 +27,8 @@ case "$provider" in
     docker run --rm --volumes-from "$lite:ro" alpine:3.23 tar czf - -C "/data/${gen:-db}" . > "$dest/$database";;
   supabase|external)
     # Hosted databases are dedicated to Amate. Only back up Amate's schemas.
-    docker run --rm -i postgres:18-alpine sh -ec '
-      read -r PGDATABASE
-      export PGDATABASE PGSSLMODE=verify-full PGSSLROOTCERT=system
-      exec pg_dump --schema=public --schema=drizzle --no-owner --no-acl -Fc
-    ' > "$dest/$database" <<URL
-$(sed -n "s/^AMATE_REMOTE_URL='\(.*\)'$/\1/p" .local/database-owner.env)
-URL
+    compose run --rm -T --no-deps migrate node /app/packages/db/backup-connection.mjs |
+      compose --profile backup run --rm -T --no-deps database-dump > "$dest/$database"
     ;;
   *) exit 1;;
 esac

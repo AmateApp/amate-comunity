@@ -49,6 +49,22 @@ services:
     environment: { PGDATA: "/var/lib/postgresql/data/${PG_GENERATION:-main}", POSTGRES_DB: amate, POSTGRES_USER: amate_owner, POSTGRES_PASSWORD: "${DB_OWNER_PASSWORD:?run make init}" }
     volumes: [database:/var/lib/postgresql/data]
     healthcheck: { <<: *health, test: [CMD, pg_isready, -U, amate_owner, -d, amate] }
+  database-dump:
+    profiles: [backup]
+    image: postgres:17-alpine
+    volumes: [./.local/db-ca:/db-ca:ro]
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        IFS= read -r PGHOST
+        IFS= read -r PGPORT
+        IFS= read -r PGDATABASE
+        IFS= read -r PGUSER
+        IFS= read -r PGPASSWORD
+        export PGHOST PGPORT PGDATABASE PGUSER PGPASSWORD PGSSLMODE=verify-full PGSSLROOTCERT=system
+        if test -f /db-ca/root.pem; then export PGSSLROOTCERT=/db-ca/root.pem; fi
+        exec pg_dump --schema=public --schema=drizzle --no-owner --no-acl -Fc
   redis:
     <<: *service
     image: redis:8.2-alpine

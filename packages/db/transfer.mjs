@@ -32,6 +32,13 @@ async function copy() {
   await dest.query('begin');
   for (const db of [source, dest]) await db.query("set local time zone 'UTC'; set local datestyle='ISO, YMD'; set local bytea_output='hex'");
   const names = await list(source, tables);
+  // Upgrades from the hosted edition may contain a private archive. A new
+  // schema has no archived rows. Retain them without granting runtime access.
+  if (names.some(({ name }) => name === 'legacy_commerce')) {
+    await dest.query('create table if not exists public.legacy_commerce (kind text, record jsonb)');
+    await dest.query(`do $$ begin if exists (select from pg_roles where rolname = 'amate_app') then
+      revoke all on public.legacy_commerce from amate_app; end if; end $$`);
+  }
   if (JSON.stringify(names) !== JSON.stringify(await list(dest, tables)) ||
       JSON.stringify(await list(source, revisions)) !== JSON.stringify(await list(dest, revisions)))
     throw new Error('Schema mismatch');

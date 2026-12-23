@@ -18,6 +18,7 @@ vi.mock('@amate/db', async importActual => {
   const actual = await importActual<typeof import('../../../../../packages/db/src/index')>();
   return { ...actual, getDb: () => store.db };
 });
+import { workspaceBrandingInstalled } from '../edition';
 import { service, type Actor } from '../service';
 import { changeShare, listShares, shareDocument, shareSuggestions } from '../sharing';
 import { knowledge, setBackground } from '../knowledge';
@@ -173,7 +174,7 @@ describe('agents connected through MCP', () => {
   it('keeps working for members exactly as before', async () => {
     // The consent boundary of an MCP token; block attribution of a registered client is covered elsewhere.
     const agent: Actor = { userId: owner.userId, allowedWorkspaceIds: [workspaceId] };
-    expect(await spaces(agent)).toEqual([{ id: workspaceId, name: expect.any(String), role: 'admin', access: 'member', branding: null, brandingAvailable: false, brandingRevision: 0 }]);
+    expect(await spaces(agent)).toEqual([{ id: workspaceId, name: expect.any(String), role: 'admin', access: 'member', branding: null, brandingAvailable: workspaceBrandingInstalled, brandingRevision: 0 }]);
     expect((await service.listDocuments(agent, workspaceId)).length).toBe(4);
     const guide = await knowledge.guide(agent, workspaceId);
     expect(guide.workspace).toMatchObject({ role: 'admin', access: 'member' });
