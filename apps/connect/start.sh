@@ -4,7 +4,7 @@ unset LAN_IP
 if [ "${PROVIDER:-}" = lan ] && [ -z "${ORIGIN:-}" ]; then
   ORIGIN=$(sh apps/connect/lan-ips.sh)
   if [ "$(printf '%s\n' "$ORIGIN" | grep -c '^https://')" != 1 ]; then
-    echo "Elige la IP doméstica con make lan-ips y repite con ORIGIN=https://IP_PRIVADA." >&2
+    echo "Run make lan-ips, then try again with ORIGIN=https://PRIVATE_IP." >&2
     exit 1
   fi
   export ORIGIN
@@ -22,7 +22,7 @@ case "$PROVIDER" in
   lan) file=; export LAN_IP="$CONNECT_HOST" ;;
 esac
 if [ -n "$file" ] && { [ ! -f "$file" ] || [ ! -s "$file" ]; }; then
-  echo "Guarda la credencial en $file con permisos 600. Consulta apps/connect/README.md." >&2
+  echo "Save the credential in $file with permissions 600. See apps/connect/README.md." >&2
   exit 1
 fi
 engine=$(sed -n 's/^AMATE_DATABASE=//p' "$SERVER_ENV")
@@ -32,7 +32,7 @@ remote --profile development stop mail
 remote --profile '*' rm -s -f lan tailscale cloudflare
 if ! remote --profile "$PROVIDER" up -d --build --wait --wait-timeout 240; then
   remote --profile '*' stop lan tailscale cloudflare
-  echo 'No se pudo iniciar Connect. Ejecuta make disconnect para volver a localhost.' >&2
+  echo 'Connect failed to start. Run make disconnect to return to localhost.' >&2
   exit 1
 fi
 if [ "$PROVIDER" = lan ]; then
@@ -46,22 +46,22 @@ if [ "$PROVIDER" = lan ]; then
   }
   if ! check_lan; then
     remote --profile lan stop lan
-    echo 'No se pudo verificar HTTPS. Se detuvo la LAN. Ejecuta make disconnect para volver a localhost.' >&2
+    echo 'HTTPS verification failed. LAN access stopped. Run make disconnect to return to localhost.' >&2
     exit 1
   fi
-  echo "Instala solo el certificado público .local/amate-lan.crt en los dispositivos autorizados. Verifica la huella por un canal de confianza."
-  echo "No reenvíes el puerto 443 desde Internet. Restringe el cortafuegos a tu red doméstica."
+  echo "Install only the public certificate .local/amate-lan.crt on authorized devices. Verify the fingerprint over a trusted channel."
+  echo "Do not forward port 443 from the Internet. Restrict the firewall to your home network."
 fi
 if [ "$PROVIDER" = tailscale ]; then
   if ! remote --profile tailscale exec -T tailscale tailscale status --json | docker run -i --rm --network none -e CONNECT_HOST node:24-bookworm-slim node -e '
     const { Self } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
     if (Self.DNSName.replace(/\.$/, "") !== process.env.CONNECT_HOST) {
-      console.error("El nombre asignado por Tailscale es", Self.DNSName);
+      console.error("Tailscale assigned the name", Self.DNSName);
       process.exit(1);
     }
   '; then
     remote --profile tailscale stop tailscale
-    echo 'Comprueba el nombre del nodo y vuelve a ejecutar make connect o make disconnect.' >&2
+    echo 'Check the node name and run make connect or make disconnect again.' >&2
     exit 1
   fi
 fi

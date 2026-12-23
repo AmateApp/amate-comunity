@@ -9,7 +9,7 @@ shift
 occupied=$("$@" exec -T "$db" psql -XAt -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$owner" -d "$database" \
   -c "SELECT to_regnamespace('drizzle') IS NOT NULL OR EXISTS (SELECT FROM pg_tables WHERE schemaname='public')")
 if [ "$occupied" != f ]; then
-  echo 'La restauración requiere una base vacía para los datos de Amate.' >&2
+  echo 'Restoring Amate data requires an empty database.' >&2
   exit 1
 fi
 "$@" exec -T "$db" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$owner" -d "$database" < packages/db/access.sql

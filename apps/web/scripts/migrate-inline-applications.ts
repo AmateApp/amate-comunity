@@ -9,7 +9,7 @@ import { access, service } from '../src/lib/service';
 // validates the revision and commits the version with the block in one transaction.
 const [workspaceId, userId, flag] = process.argv.slice(2);
 if (!workspaceId || !userId || (flag && flag !== '--apply')) {
-  throw new Error('Uso: migrate-inline-applications.ts <workspaceId> <adminId> [--apply]');
+  throw new Error('Usage: migrate-inline-applications.ts <workspaceId> <adminId> [--apply]');
 }
 const actor = { userId };
 try {
@@ -33,7 +33,7 @@ try {
       expectedDraft: app.sourceId, expectedRevision: page.revision, operationId: randomUUID() });
     const current = await service.application<AppDescription>(actor, app.documentId, { action: 'describe', applicationId: app.id });
     if (!saved.versionId || saved.versionId !== current.versionId || current.draftId !== app.sourceId) {
-      throw new Error('La aplicación cambió durante la verificación: ' + app.id);
+      throw new Error('Application changed during verification for ID ' + app.id);
     }
     migrated++;
   }

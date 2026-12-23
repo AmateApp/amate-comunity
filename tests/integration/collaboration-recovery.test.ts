@@ -117,7 +117,7 @@ describe('collaboration survives loss of its PostgreSQL session', () => {
 
   it('still refuses to start a second owner', async () => {
     const pids = await ownerPids();
-    await expect(startCollaborationServer({ handleSignals: false })).rejects.toThrow('Ya existe una instancia propietaria');
+    await expect(startCollaborationServer({ handleSignals: false })).rejects.toThrow('A collaboration owner is already running');
     expect(await ownerPids()).toEqual(pids);
     expect((await call('read')).status).toBe(200);
   });

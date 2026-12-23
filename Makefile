@@ -22,17 +22,17 @@ DEV_CONFIG = .npmrc pnpm-lock.yaml pnpm-workspace.yaml package.json apps/*/packa
 .PHONY: help init server start up dev db-local ai down ps logs health monitor check smoke backup restore connect disconnect lan-ips database mail-code
 help:
 	@echo 'Amate Community'
-	@echo '  make server       Instala o actualiza Amate Server en localhost'
-	@echo '  make start        Inicia las imágenes ya instaladas sin descargar ni compilar'
-	@echo '  make dev          Desarrollo con Mailpit y recarga de código'
-	@echo '  make db-local     Prepara los servicios para trabajar con pnpm en el host'
-	@echo '  make connect      Usa PROVIDER=lan, tailscale, cloudflare o proxy y ORIGIN=https://...'
-	@echo '  make lan-ips      Muestra las direcciones privadas del servidor para Connect'
-	@echo '  make mail-code    Genera el código para configurar el correo de producción'
+	@echo '  make server       Install or update Amate Server on localhost'
+	@echo '  make start        Start installed images without pulling or building'
+	@echo '  make dev          Start development with Mailpit and live reload'
+	@echo '  make db-local     Prepare services for running pnpm on the host'
+	@echo '  make connect      Set PROVIDER=lan, tailscale, cloudflare or proxy and ORIGIN=https://...'
+	@echo '  make lan-ips      List private server addresses for Connect'
+	@echo '  make mail-code    Generate a one-time code to configure production email'
 	@echo '  make database     Migrate to TARGET=pglite, postgres, supabase or external'
-	@echo '  make restore      Usa BACKUP=.local/backups/... y PROJECT=amate-restore-ensayo'
-	@echo '  make disconnect   Cierra el túnel y vuelve al servidor local'
-	@echo '  make down         Detiene los servicios y conserva los datos'
+	@echo '  make restore      Use BACKUP=.local/backups/... and PROJECT=amate-restore-check'
+	@echo '  make disconnect   Stop managed connectors and return to localhost'
+	@echo '  make down         Stop services and retain data'
 	@echo '  make health | smoke | ps | logs SERVICE=web | backup | monitor | ai | check'
 init:
 	@sh deploy/server/init.sh "$(SERVER_ENV)"
@@ -44,12 +44,12 @@ server start: init
 	case "$$mode" in \
 	  development) profile="--profile development" ;; \
 	  production|'') $(COMPOSE) --profile development stop mail || exit 1; profile="" ;; \
-	  *) echo 'AMATE_MODE debe ser development o production.' >&2; exit 1 ;; \
+	  *) echo 'AMATE_MODE must be development or production.' >&2; exit 1 ;; \
 	esac; \
 	$(COMPOSE) $$profile up -d $(BUILD) --remove-orphans --wait --wait-timeout 240
-	@$(COMPOSE) exec -T web node -e 'console.log("Amate Server ·", process.env.BETTER_AUTH_URL, "\nMCP ·", process.env.BETTER_AUTH_URL + "/mcp"); if (process.env.AMATE_MODE === "development") console.log("Mailpit · http://127.0.0.1:" + process.env.AMATE_MAIL_PORT); else console.log("Configurar correo · " + process.env.BETTER_AUTH_URL + "/setup/mail · make mail-code")'
+	@$(COMPOSE) exec -T web node -e 'console.log("Amate Server ·", process.env.BETTER_AUTH_URL, "\nMCP ·", process.env.BETTER_AUTH_URL + "/mcp"); if (process.env.AMATE_MODE === "development") console.log("Mailpit · http://127.0.0.1:" + process.env.AMATE_MAIL_PORT); else console.log("Configure email · " + process.env.BETTER_AUTH_URL + "/setup/mail · make mail-code")'
 mail-code: init
-	@$(COMPOSE) exec -T web node -e 'if (process.env.AMATE_MODE !== "production") { console.error("El desarrollo usa Mailpit."); process.exit(1) }'
+	@$(COMPOSE) exec -T web node -e 'if (process.env.AMATE_MODE !== "production") { console.error("Development uses Mailpit."); process.exit(1) }'
 	@$(COMPOSE) exec -T collab node --import /app/runtime.mjs --input-type=module -e 'import pg from "pg"; import fs from "node:fs"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); console.log((await c.query(fs.readFileSync(0,"utf8"))).rows[0].code); await c.end()' < deploy/server/mail-code.sql
 database: export TARGET := $(TARGET)
 database: init

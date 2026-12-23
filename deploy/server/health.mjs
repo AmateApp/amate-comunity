@@ -44,4 +44,4 @@ for (const field of ['issuer', 'registration_endpoint', 'authorization_endpoint'
 const response = await check(proxy + '/mcp', 401, { method: 'POST' });
 assert.ok(response.headers.get('www-authenticate')?.includes('resource_metadata'));
 await check(proxy + '/mcp', 403, { method: 'POST', headers: { origin: 'https://other.invalid' } });
-console.log('Amate Server ·', origin, '· MCP con OAuth');
+console.log('Amate Server ·', origin, '· MCP with OAuth');

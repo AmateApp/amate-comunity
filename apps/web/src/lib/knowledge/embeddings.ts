@@ -54,7 +54,7 @@ export async function embedSafely(texts: string[], kind: 'query' | 'passage'): P
   if (!embedder) return null;
   try {
     const vectors = await embedder.embed(texts, kind);
-    if (vectors.length !== texts.length) throw new Error('El proveedor devolvió un número inesperado de vectores.');
+    if (vectors.length !== texts.length) throw new Error('The embedding provider returned an unexpected number of vectors.');
     return { model: embedder.model, vectors };
   } catch (error) {
     disabledUntil = Date.now() + 5 * 60_000;

@@ -83,7 +83,7 @@ try {
     'base64',
   );
   const form = new FormData();
-  form.set('file', new Blob([bytes], { type: 'image/png' }), 'prueba.png');
+  form.set('file', new Blob([bytes], { type: 'image/png' }), 'test.png');
   const upload = await http('/api/documents/' + doc.id + '/images', { method: 'POST', body: form });
   assert.equal(upload.status, 201, 'Private S3 upload');
   const { src } = await upload.json();
@@ -134,7 +134,7 @@ try {
     const reply = await (
       await json('/api/workspaces/' + workspace.id + '/scriba', {
         requestId: randomUUID(),
-        question: 'Responde con una frase breve en español para saludar al usuario.',
+        question: 'Greet the user in one short sentence in English.',
       })
     ).json();
     assert.ok(reply.answer && reply.state === 'done', 'Amber response');

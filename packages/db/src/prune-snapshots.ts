@@ -22,9 +22,9 @@ try {
       if (!apply) transaction.rollback();
     }).catch((error: unknown) => { if (apply || !(error instanceof TransactionRollbackError)) throw error; });
   }
-  console.info(`${apply ? 'Eliminados' : 'Se eliminarían'} ${total} snapshots automáticos de ${candidates.length} documentos.${apply ? '' : ' Usa --apply para confirmar.'}`);
+  console.info(`${apply ? 'Deleted' : 'Would delete'} ${total} automatic snapshots from ${candidates.length} documents.${apply ? '' : ' Use --apply to confirm.'}`);
 } catch (error) {
   const failure = error as { code?: string; cause?: { code?: string } };
-  console.error('Falló la poda de snapshots.', failure.code || failure.cause?.code || 'Revisa la conexión.');
+  console.error('Snapshot pruning failed.', failure.code || failure.cause?.code || 'Check the database connection.');
   process.exitCode = 1;
 } finally { await closeDb(); }

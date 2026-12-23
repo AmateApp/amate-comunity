@@ -6,7 +6,7 @@ for (let i = 0; i < 15; i++) {
   const ready = probes.length === 5 && probes.every(probe => probe.value[1] === '1');
   if (ready || i === 14) {
     for (const probe of probes) console.log(probe.metric.instance, probe.value[1]);
-    if (!ready) throw new Error('No se completaron las cinco sondas.');
+    if (!ready) throw new Error('One or more of the five probes failed.');
     break;
   }
   await delay(2000);

@@ -1,4 +1,4 @@
-/* Amate · Los compañeros · Diciembre de 2026 */
+/* Amate · Companions · December 2026 */
 :root {
   --amate-brand: #20211F;
   --amate-on-brand: #F2F0E9;
@@ -10,7 +10,7 @@
   --amate-muted: #686A64;
   --amate-border-subtle: #DAD9D2;
   --amate-focus: #20211F;
-  /* Estados funcionales de la aplicación. */
+  /* Application status colors. */
   --amate-success: #397354;
   --amate-error: #A33D36;
   --amate-info: #365E83;

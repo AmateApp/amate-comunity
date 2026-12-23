@@ -4,18 +4,18 @@ export function databaseConnection(connectionString: string, ca = process.env.DA
   const url = new URL(connectionString);
   if (url.searchParams.get('sslmode') === 'verify-full') url.searchParams.delete('sslmode');
   if ([...url.searchParams.keys()].some(key => key.startsWith('ssl'))) {
-    throw new Error('Con DATABASE_SSL_CA, usa sslmode=verify-full y configura TLS solo con ese certificado.');
+    throw new Error('When using DATABASE_SSL_CA, set sslmode=verify-full and remove all other SSL options from the URL.');
   }
   return { connectionString: url.href, ssl: { ca, rejectUnauthorized: true } };
 }
 
 /** Session advisory locks require a direct PostgreSQL connection or a session pooler. */
 export function sessionDatabaseUrl(value: string | undefined): string {
-  if (!value || !URL.canParse(value)) throw new Error('Falta una URL válida de conexión a PostgreSQL.');
+  if (!value || !URL.canParse(value)) throw new Error('Provide a valid PostgreSQL connection URL.');
   const url = new URL(value);
   const supabase = url.hostname.endsWith('.supabase.com') || url.hostname.endsWith('.supabase.co');
   if (url.hostname.includes('-pooler.') || (supabase && url.port === '6543') || url.searchParams.get('pgbouncer') === 'true') {
-    throw new Error('Los bloqueos de Amate requieren una conexión PostgreSQL directa o un pooler en modo sesión.');
+    throw new Error('Amate advisory locks require a direct PostgreSQL connection or a session pooler.');
   }
   return value;
 }

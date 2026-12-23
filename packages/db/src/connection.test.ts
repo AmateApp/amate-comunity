@@ -24,5 +24,5 @@ it.each([
   'postgresql://user@endpoint-pooler.example.org/db',
   'postgresql://user@db.example.org/db?pgbouncer=true',
 ])('rejects transaction pooling for advisory locks at %s', url => {
-  expect(() => sessionDatabaseUrl(url)).toThrow('modo sesión');
+  expect(() => sessionDatabaseUrl(url)).toThrow('session pooler');
 });
