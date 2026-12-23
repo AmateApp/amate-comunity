@@ -200,7 +200,7 @@ describe('durable block authorship', () => {
     try {
       await snapshotDocument(documentId, document, 'initial', identity);
       const element = next.getXmlFragment('default').get(0);
-      if (!(element instanceof Y.XmlElement)) throw new Error('El fixture debe contener un bloque.');
+      if (!(element instanceof Y.XmlElement)) throw new Error('The fixture must contain a block.');
       element.setAttribute('blockId', randomUUID());
       const [before] = getDocumentBlocks(document); const [after] = getDocumentBlocks(next);
       expect(after.crdtId).toBe(before.crdtId);

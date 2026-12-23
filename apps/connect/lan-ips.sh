@@ -6,6 +6,6 @@ if command -v ip >/dev/null; then
 elif command -v ifconfig >/dev/null; then
   ifconfig | awk '/^[^ \t]/ {skip=$1 ~ /^(bridge|veth|tun|utun|tailscale)/} !skip && $1=="inet" {print $2}'
 else
-  echo "Indica ORIGIN=https://IP_PRIVADA del servidor." >&2
+  echo "Set ORIGIN=https://PRIVATE_IP using the private IP address of the server." >&2
   exit 1
 fi | awk '/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/{print "https://" $1}' | sort -u

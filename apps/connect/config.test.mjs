@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { connectHost } from './config.mjs';
 
 test('accepts one canonical HTTPS hostname for each connector', () => {
-  assert.equal(connectHost('tailscale', 'https://amate.mi-red.ts.net'), 'amate.mi-red.ts.net');
+  assert.equal(connectHost('tailscale', 'https://amate.example.ts.net'), 'amate.example.ts.net');
   for (const provider of ['cloudflare', 'proxy']) {
     assert.equal(connectHost(provider, 'https://docs.example.org'), 'docs.example.org');
   }

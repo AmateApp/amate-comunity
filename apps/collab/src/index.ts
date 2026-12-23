@@ -522,7 +522,7 @@ export async function startCollaborationServer(options: { handleSignals?: boolea
       }
       await lease.connect();
       const { rows } = await lease.query<{ acquired: boolean }>("SELECT pg_try_advisory_lock(hashtext('amate-collab-owner')) AS acquired");
-      if (!rows[0]?.acquired) throw new Error('Ya existe una instancia propietaria de colaboración. Despliega una sola réplica.');
+      if (!rows[0]?.acquired) throw new Error('A collaboration owner is already running. Deploy a single replica.');
       if (leaseError) throw leaseError;
       owner = { server, active: true, stop: close };
       redis = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 3 }) : undefined;
@@ -548,10 +548,10 @@ export async function startCollaborationServer(options: { handleSignals?: boolea
 
   async function getOwner(): Promise<Owner> {
     await retiring;
-    if (stopping) throw new Error('La colaboración se está deteniendo.');
+    if (stopping) throw new Error('The collaboration server is shutting down.');
     if (current?.active) return current;
     starting ??= createOwner().then(async owner => {
-      if (stopping || !owner.active) { await owner.stop(); throw new Error('La colaboración se está deteniendo.'); }
+      if (stopping || !owner.active) { await owner.stop(); throw new Error('The collaboration server is shutting down.'); }
       current = owner;
       console.info(JSON.stringify({ event: 'collaboration_ready', port: Number(process.env.PORT ?? 1234) }));
       return owner;

@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const dir = resolve('public/.' + APP_ASSETS);
 await mkdir(dir, { recursive: true });
 for (const [pkg, pin] of Object.entries({ ...APP_ENGINE.catalog, 'esbuild-wasm': version })) {
-  if (require(pkg + '/package.json').version !== pin || 'esbuild@' + version !== APP_ENGINE.compiler) throw new Error('Versión del motor incompatible: ' + pkg);
+  if (require(pkg + '/package.json').version !== pin || 'esbuild@' + version !== APP_ENGINE.compiler) throw new Error('Incompatible engine version for ' + pkg);
 }
 const reactEntry = 'export * as react from "react"; export * as jsx from "react/jsx-runtime"; export * as dom from "react-dom/client";';
 const uiPath = 'src/lib/applications/shadcn/v1';
@@ -49,7 +49,7 @@ for (const file of Object.keys(uiBuild.metafile.inputs)) {
 for (const root of [...packageRoots].sort()) {
   const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
   const notices = (await readdir(root)).filter(name => /^(?:licen[sc]e|notice)(?:$|[.-])/i.test(name));
-  if (!notices.length) throw new Error('Falta el aviso de licencia de ' + pkg.name);
+  if (!notices.length) throw new Error('Missing license notice for ' + pkg.name);
   for (const name of notices) licenses.push(pkg.name + '@' + pkg.version + '\n' + await readFile(resolve(root, name), 'utf8'));
 }
 await writeFile(dir + '/LICENSES.txt', licenses.join('\n\n'));

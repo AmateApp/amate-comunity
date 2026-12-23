@@ -18,13 +18,13 @@ if (process.env.VERCEL) {
     for (const platform of readdirSync(binaries)) for (const arch of readdirSync(join(binaries, platform))) {
       if (platform !== process.platform || arch !== process.arch) rmSync(join(binaries, platform, arch), { recursive: true, force: true });
     }
-  } catch (error) { console.warn('No se pudieron podar los binarios de ONNX.', error instanceof Error ? error.message : ''); }
+  } catch (error) { console.warn('Could not prune ONNX binaries.', error instanceof Error ? error.message : ''); }
 }
 try {
   mkdirSync(modelDirectory(), { recursive: true });
   const [vector] = await localEmbedder.embed(['Amate'], 'passage');
-  console.info(`Modelo de embeddings listo (${localEmbedder.model}, ${vector!.length} dimensiones).`);
+  console.info(`Embedding model ready (${localEmbedder.model}, ${vector!.length} dimensions).`);
 } catch (error) {
   if (process.env.AMATE_STANDALONE === '1') throw error;
-  console.warn('No se pudo preparar el modelo de embeddings; se intentará al ejecutar.', error instanceof Error ? error.message : '');
+  console.warn('Could not prepare the embedding model. The server will retry at runtime.', error instanceof Error ? error.message : '');
 }

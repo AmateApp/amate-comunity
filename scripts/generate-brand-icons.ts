@@ -13,7 +13,7 @@ for (const name of ['manrope_OFL.txt', 'jetbrains-mono_OFL.txt']) {
 
 const tokens = await readFile(master('amate_tokens.css'), 'utf8');
 const darkRule = tokens.match(/\[data-theme="dark"\]\s*\{([^}]+)\}/)?.[1];
-if (!darkRule) throw new Error('Falta la paleta oscura de Amate.');
+if (!darkRule) throw new Error('Missing Amate dark palette.');
 function colors(rule: string) {
   return Object.fromEntries(Array.from(rule.matchAll(/--amate-([\w-]+):\s*(#[\da-f]{6});/gi), ([, key, value]) => [key, value]));
 }
@@ -32,7 +32,7 @@ await writeFile(offline, offlineHtml.replace(
 const horizontal = await readFile(master('SVG/amate_horizontal_carbon.svg'), 'utf8');
 const groups = horizontal.match(/<g\b[^>]*>[\s\S]*?<\/g>/g);
 if (groups?.length !== 2 || !groups.every(group => group.includes(`fill="${light.brand}"`))) {
-  throw new Error('La firma maestra debe contener el símbolo y las letras en Carbón.');
+  throw new Error('The master wordmark must include the symbol and lettering in Charcoal.');
 }
 const [symbol, lettering] = groups;
 function svg(width: number, height: number, content: string, viewBox = `0 0 ${width} ${height}`) {
@@ -119,4 +119,4 @@ for (const [index, frame] of frames.entries()) {
   offset += frame.length;
 }
 await writeFile(new URL('src/app/favicon.ico', web), Buffer.concat([directory, ...frames]));
-console.info('Identidad de Amate regenerada desde brand/amate.');
+console.info('Regenerated Amate brand assets from brand/amate.');

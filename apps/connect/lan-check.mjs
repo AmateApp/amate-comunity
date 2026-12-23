@@ -32,4 +32,4 @@ assert.equal((await check('/collab')).status, 404);
 const discovery = await check('/.well-known/oauth-protected-resource/mcp');
 assert.equal(discovery.status, 200);
 assert.equal(JSON.parse(discovery.body).resource, process.env.ORIGIN + '/mcp');
-console.log('Certificado raíz LAN · SHA-256', new X509Certificate(ca).fingerprint256);
+console.log('LAN root certificate · SHA-256', new X509Certificate(ca).fingerprint256);
