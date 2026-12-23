@@ -8,6 +8,10 @@ We welcome small fixes, documentation, accessibility work, translations, tests, 
 2. Discuss changes to the database, editor schema, permissions, MCP contracts or installation flow before implementation. Include compatibility, alternatives and rollback.
 3. Fork the repository. Create a focused branch from the latest `main`. Use synthetic data. Keep `.local`, secrets, exports, private extensions and real user documents out of Git.
 
+## Documentation
+
+Start with the [product reference](PRODUCT.md) for behavior and the [server](deploy/server/README.md) and [network](apps/connect/README.md) guides for operator instructions. Keep one authoritative procedure per topic. Update links when moving files and remove instructions for retired workflows.
+
 ## Develop and test
 
 Use Node 24, pnpm 10.30.2, Git, OpenSSL, Make and Docker Compose. From a clean checkout run `pnpm install --frozen-lockfile` and `make dev`. Open http://localhost:3180 and http://127.0.0.1:9125. Use `make down` to stop.
@@ -33,7 +37,7 @@ For UI changes also exercise the affected path in a browser. The optional Playwr
 
 ## Pull requests and merging
 
-Write commits, pull request titles and README files in English. Use a short imperative subject, for example `Preserve document revisions during database migration`. Describe the user problem, implementation, test evidence, migration impact and recovery steps. Attach redacted screenshots for visual changes. Disclose generated code that needs special review. You remain responsible for the contribution.
+Use English for documentation, code identifiers, comments, developer messages, test descriptions, commits and pull requests. Preserve translated UI copy, localized onboarding content, language-specific test fixtures and stable public identifiers. Use a short imperative subject, for example `Preserve document revisions during database migration`. Describe the user problem, implementation, test evidence, migration impact and recovery steps. Attach redacted screenshots for visual changes. Disclose generated code that needs special review. You remain responsible for the contribution.
 
 GitHub protects `main`. Submit a pull request, pass **Verify Community** on an up-to-date branch, obtain one independent approval, and resolve all review threads. New code invalidates previous approvals. Squash merging keeps history linear. Force pushes and branch deletion are blocked. English, design quality and test coverage are checked by reviewers.
 

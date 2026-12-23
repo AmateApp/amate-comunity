@@ -8,10 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## Interfaz de Amate
+## Amate web interface
 
-Consulta la [guía del repositorio](../../AGENTS.md) para el enfoque del producto y las reglas compartidas.
+Follow the [repository guide](../../AGENTS.md) and [product reference](../../PRODUCT.md).
 
-- Agentes está en **Configuración**, en el grupo **Espacio de trabajo**. La página reúne Ambar y la conexión MCP en `src/components/agents/`. Usa `src/lib/workspace-links.ts` para enlazarla.
-- Los textos de interfaz pasan por i18n. Actualiza `src/i18n/es.json` y `src/i18n/en.json` al añadir o cambiar etiquetas.
-- En una página o carpeta, muestra encima del título la etiqueta de navegación elegida por la persona. Quien puede editar puede pulsarla para cambiarla o añadirla desde **… → Organizar → Etiqueta de navegación**. Comparte el diálogo con el menú del árbol y conserva la vista de solo lectura para quienes pueden leer el documento.
+- **Settings → Agents** brings together the companion and MCP connections. Use the components under `src/components/agents/` and create links with `src/lib/workspace-links.ts`.
+- Localize interface text through i18n. Update both `src/i18n/en.json` and `src/i18n/es.json` when adding or changing labels.
+- Display the chosen navigation label above a page or folder title. Editors can select it or use **… → Organize → Navigation label**. Reuse the tree menu dialog and keep the label read-only for readers.

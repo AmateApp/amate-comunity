@@ -2,7 +2,7 @@
 
 Write Markdown together with people and AI agents. Amate runs on your computer, a home server, or infrastructure you operate. Documents, users, revisions, permissions, and the knowledge index live in your installation.
 
-[Installation](#installation) · [Database choices](docs/database.md) · [Server](deploy/server/README.md) · [Connect](apps/connect/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Installation](#installation) · [Product guide](PRODUCT.md) · [Database choices](docs/database.md) · [Server](deploy/server/README.md) · [Connect](apps/connect/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Installation
 

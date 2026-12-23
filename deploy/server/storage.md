@@ -1,16 +1,16 @@
-# Almacenamiento de documentos
+# Workspace file storage
 
-La bienvenida configura el espacio personal. Para cambiar el destino de cualquier espacio que administras como propietario, selecciónalo y abre **Configuración → Almacenamiento → Cambiar almacenamiento**.
+Setup configures the personal workspace. To change another workspace you own, select it and open **Settings → Storage → Change storage**. The [database](../../docs/database.md) is an installation-wide choice. File synchronization is a per-workspace choice.
 
-- **En mi computadora** guarda el estado colaborativo en PostgreSQL y los archivos en Garage, en el equipo que ejecuta Amate Server. Es la opción inicial.
-- **En la nube con Amazon S3** mantiene esos datos locales y sincroniza una copia con tu propio bucket. El flujo va de Amate a S3. Los cambios hechos directamente en el bucket no se importan. Para recuperar una instalación completa usa la [copia de seguridad de Server](README.md).
+- **On my computer** keeps uploads in Garage on the machine running Amate Server. The selected database holds collaborative state.
+- **Amazon S3** adds a one-way copy of workspace content to your bucket. Editing bucket objects does not update Amate. For complete recovery use a [server backup](README.md#backup-and-recovery).
 
-## Preparar el bucket
+## Prepare a bucket
 
-1. Crea un bucket privado en tu cuenta de Amazon S3. Activa las cuatro opciones de [bloqueo del acceso público](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html) en el bucket. Revisa qué identidades pueden leerlo. Los permisos de las páginas en Amate se aplican dentro de Amate. Una persona con acceso directo a los objetos en AWS puede leer su contenido.
-2. En la bienvenida selecciona la nube. Copia el prefijo `amate/<id-del-espacio>/` que muestra el formulario. Reserva ese prefijo para esta instalación.
-3. Usa una identidad específica con [permisos de S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html) limitados al bucket y al prefijo. En el ejemplo sustituye `BUCKET` y `ESPACIO` por tus valores. Ajusta los permisos de KMS si usas una clave administrada por ti.
-4. Introduce el nombre del bucket, su región y las dos partes de la clave. Amate prueba la escritura, el listado y el borrado de un objeto temporal antes de guardar. Las claves quedan cifradas en el servidor con una clave derivada de `BETTER_AUTH_SECRET`. Conserva ese secreto con la copia de seguridad. Evita incluir las claves de S3 en Git o en comandos de terminal.
+1. Create a private bucket. Enable all four [S3 Block Public Access settings](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html). Review direct access. Anyone who can read objects through AWS can bypass Amate page permissions.
+2. Select cloud storage and copy the suggested `amate/<workspace-id>/` prefix. Reserve it for this installation.
+3. Give a dedicated identity [S3 permissions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html) for that bucket and prefix. Replace `BUCKET` and `WORKSPACE_ID` in the example. Review KMS permissions if you manage your own key.
+4. Enter the bucket, region, access key ID and secret. Amate tests writing, listing and deleting a temporary object before saving. Credentials are encrypted with a key derived from `BETTER_AUTH_SECRET`. Back up this secret separately. Keep S3 keys out of Git and shell history.
 
 ```json
 {
@@ -25,27 +25,27 @@ La bienvenida configura el espacio personal. Para cambiar el destino de cualquie
       "Effect": "Allow",
       "Action": "s3:ListBucket",
       "Resource": "arn:aws:s3:::BUCKET",
-      "Condition": { "StringLike": { "s3:prefix": "amate/ESPACIO/*" } }
+      "Condition": { "StringLike": { "s3:prefix": "amate/WORKSPACE_ID/*" } }
     },
     {
       "Effect": "Allow",
       "Action": ["s3:PutObject", "s3:DeleteObject"],
-      "Resource": "arn:aws:s3:::BUCKET/amate/ESPACIO/*"
+      "Resource": "arn:aws:s3:::BUCKET/amate/WORKSPACE_ID/*"
     }
   ]
 }
 ```
 
-El almacenamiento y las solicitudes se facturan en tu cuenta según las [tarifas de Amazon S3](https://aws.amazon.com/s3/pricing/). Para revisar la actividad, consulta las opciones de [monitoreo de S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/monitoring-overview.html), como CloudWatch, registros de acceso y eventos de datos de CloudTrail.
+Your AWS account covers [storage and requests](https://aws.amazon.com/s3/pricing/). See [S3 monitoring](https://docs.aws.amazon.com/AmazonS3/latest/userguide/monitoring-overview.html) for CloudWatch, access logs and CloudTrail data events.
 
-## Qué se sincroniza
+## What gets copied
 
-Cada página tiene una carpeta estable `amate/<espacio>/<documento>/` con `document.md`, `document.yjs` y `metadata.json`. Los metadatos indican el título y la carpeta superior. Las imágenes y grabaciones referenciadas por la página se almacenan en `assets/`. Los archivos de habilidades incluyen también `source`. Las carpetas tienen sus propios metadatos. La memoria privada de Ambar, las conversaciones, las cuentas, las claves y el historial de revisiones permanecen en Server.
+Each page has a stable `amate/<workspace-id>/<document-id>/` prefix. It contains `document.md`, `document.yjs` and `metadata.json` with the title and parent. Referenced images and recordings go in `assets/`. Skill files include their `source`. Folders have metadata of their own. Private companion memory, conversations, accounts, keys and revision history stay with Server.
 
-Al activar el destino se encolan las páginas existentes. El servicio de mantenimiento de Docker consulta la cola cada 15 segundos y agrupa las ediciones de una página. La interfaz permite consultar el estado, reintentar con **Sincronizar ahora** o reemplazar las claves. Si falla la conexión, la edición local sigue disponible. Revisa la región, el prefijo y los [permisos del bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html) antes de reintentar.
+Enabling synchronization queues existing pages. The maintenance service checks every 15 seconds and combines edits to the same page. If a transfer fails, editing remains available. Check the region, prefix and [bucket permissions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html), replace credentials if necessary and choose **Sync now**.
 
-Enviar una página a la papelera retira sus objetos administrados al sincronizar. Restaurarla vuelve a crearlos. Si activaste el versionado, revisa también las [versiones anteriores y los marcadores de borrado](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html) y define la retención que necesites. Cambiar de bucket, volver al almacenamiento local o eliminar el espacio desconecta el destino y conserva las copias externas que ya existan. El propietario puede eliminarlas directamente en el proveedor.
+Moving a page to Trash removes its managed objects on the next sync. Restoration recreates them. Review [older versions and delete markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html) if versioning is enabled. Switching buckets, returning to local storage or deleting a workspace disconnects the destination. Existing external copies remain until the bucket owner removes them.
 
-## Servicios compatibles con S3
+## Other S3-compatible services
 
-El operador puede fijar `AMATE_CLOUD_S3_ENDPOINT` en `.local/server.env` y volver a iniciar Server para usar un destino compatible de confianza. Este valor se aplica a toda la instalación. Usa HTTPS fuera de una red local aislada. Comprueba manualmente que el bucket sea privado, ya que la comprobación específica de bloqueo público de AWS solo se realiza con el destino predeterminado. Vuelve a autorizar los destinos si cambia el endpoint. El almacén interno de Garage usa su propia configuración.
+Set `AMATE_CLOUD_S3_ENDPOINT` in `.local/server.env` and repeat the installation's startup command. This endpoint applies across the installation. Use HTTPS outside isolated local networks. Verify that the bucket is private yourself. The AWS public access check runs only against the default endpoint. Reauthorize destinations after an endpoint change. Internal Garage settings are separate.
