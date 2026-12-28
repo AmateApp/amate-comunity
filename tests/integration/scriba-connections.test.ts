@@ -157,6 +157,30 @@ it('allows an admin without a companion profile to update only their own Connect
   expect(await configureConnect(other, workspace, { provider: 'local' }, 'settings')).toEqual({ connect: { provider: 'local' } });
 });
 
+it('finishes streamed workspace Ollama turns with usage from the final chunk', async () => {
+  vi.stubEnv('AMATE_AI_PROVIDER', 'ollama');
+  vi.stubEnv('OLLAMA_MODEL', 'demo:8b');
+  vi.stubEnv('KNOWLEDGE_EMBEDDINGS', 'off');
+  vi.stubGlobal('fetch', async (_url: RequestInfo | URL, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    expect(body.stream).toBe(true);
+    const frames: unknown[] = [
+      { choices: [{ index: 0, delta: { role: 'assistant', content: 'Hola.' }, finish_reason: null }] },
+      { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+    ];
+    // Ollama omits token counts unless the client explicitly requests them.
+    if (body.stream_options?.include_usage) {
+      frames.push({ choices: [], usage: { prompt_tokens: 14, completion_tokens: 3, total_tokens: 17 } });
+    }
+    return new Response(frames.map(frame => 'data: ' + JSON.stringify(frame) + '\n\n').join('') + 'data: [DONE]\n\n',
+      { headers: { 'Content-Type': 'text/event-stream' } });
+  });
+  const turn = await sendToScriba(me, me.workspaceId, input(), { ...options, onEvent: () => {} });
+  expect(turn).toMatchObject({ state: 'done', answer: 'Hola.' });
+  const [usage] = await db.select().from(aiUsage).where(eq(aiUsage.workspaceId, me.workspaceId));
+  expect(usage).toMatchObject({ state: 'done', inputTokens: 14, outputTokens: 3 });
+});
+
 it('resumes an interrupted multi-step request from its saved page and keeps active work leased', async ({ onTestFinished }) => {
   const workspace = me.workspaceId, thread = randomUUID(), folder = 'Archivo de la semana';
   const original = { requestId: randomUUID(), conversationId: thread, question: 'Crea la carpeta ' + folder };

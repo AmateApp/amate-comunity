@@ -421,18 +421,46 @@ test('stream recovery preserves Markdown, reading position and the next draft wh
   expect(rows[0].answer).toContain('const puntos = 1;');
 });
 
-test('provider failure keeps the submitted draft, partial answer and recovery action', async ({ page, provider }) => {
+test('a rejected submission restores only an empty composer', async ({ page, provider }) => {
+  const { composer, api, chat } = await openChat(page, provider.key);
+  for (const nextDraft of ['', 'Segundo borrador']) {
+    const pending = page.waitForEvent('request', request => request.url().endsWith(api) && request.method() === 'POST');
+    let rejectSubmission!: () => void;
+    const gate = new Promise<void>(resolve => { rejectSubmission = resolve; });
+    await page.route('**' + api, async route => {
+      await gate;
+      await route.fulfill({ status: 409, json: { error: { message: 'Solicitud rechazada' } } });
+    }, { times: 1 });
+    await composer.fill('Primera pregunta');
+    await composer.press('Enter');
+    await pending;
+    try {
+      await expect(composer).toHaveValue('');
+      if (nextDraft) await composer.fill(nextDraft);
+    } finally {
+      rejectSubmission();
+    }
+    await expect(chat.getByText('Solicitud rechazada')).toBeVisible();
+    await expect(composer).toHaveValue(nextDraft || 'Primera pregunta');
+  }
+});
+
+test('provider failure keeps the question in history and leaves the mobile composer empty', async ({ page, provider }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const { chat, composer, history } = await openChat(page, provider.key);
   const question = 'Explica las reglas en dos frases.';
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await composer.fill(question); await composer.press('Enter');
+  await composer.fill(question);
+  await chat.getByRole('button', { name: 'Enviar mensaje' }).click();
   const stream = await provider.step(0);
+  await expect(composer).toHaveValue('');
   stream.startText(); stream.text('Cada jugador comienza con tres puntos.');
   await expect(chat.locator('.scriba-markdown')).toHaveText('Cada jugador comienza con tres puntos.');
   expect(await chat.locator('.scriba-markdown').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   stream.fail();
   await expect(chat.getByRole('button', { name: 'Continuar la consulta' })).toBeVisible();
-  await expect(composer).toHaveValue(question);
+  await expect(chat.locator('.scriba-question')).toContainText(question);
+  await expect(composer).toHaveValue('');
   await expect(chat.locator('.scriba-incomplete')).toBeVisible();
   expect((await history())[0]).toMatchObject({ state: 'failed', answer: 'Cada jugador comienza con tres puntos.' });
 });

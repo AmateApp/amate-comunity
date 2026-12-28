@@ -54,6 +54,8 @@ export function languageModel(id: string) {
     );
   return createOpenAICompatible({
     name: 'ollama',
+    // Amber records token counts before committing a streamed turn or releasing tool calls.
+    includeUsage: true,
     supportsStructuredOutputs: true,
     baseURL: process.env.OLLAMA_BASE_URL || 'http://ollama:11434/v1',
     fetch: async (url, init) => {
