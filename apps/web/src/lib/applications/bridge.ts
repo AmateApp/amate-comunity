@@ -11,8 +11,8 @@ const message = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('read-state'), id }),
   z.strictObject({ type: z.literal('write-state'), id, value: z.string().max(32768) }),
 ]);
-export function acceptsHello(event: Pick<MessageEvent, 'source' | 'data'>, child: Window | null, nonce: string, stage: string) {
-  return !!child && event.source === child && stage === 'hello' && event.data === 'amate:hello:' + nonce;
+export function acceptsHello(event: Pick<MessageEvent, 'source' | 'data' | 'origin'>, child: Window | null, nonce: string, stage: string) {
+  return event.origin === 'null' && !!child && event.source === child && stage === 'hello' && event.data === 'amate:hello:' + nonce;
 }
 export function bridgeReader(limits: AppLimits) {
   let windowStart = 0, count = 0;

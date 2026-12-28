@@ -1,6 +1,7 @@
 # Applied only by make connect. The edge network reaches the gateway, never the data network.
 x-remote: &remote
   AMATE_APP_HOSTS: &origin https://${CONNECT_HOST:?run make connect}
+  AMATE_CONNECT_PROVIDER: ${PROVIDER:-proxy}
   AMATE_APP_LOCAL: "0"
   AMATE_APP_ORIGIN: ${AMATE_APP_ORIGIN:-}
 x-tunnel: &tunnel
@@ -17,7 +18,6 @@ services:
       <<: *remote
       BETTER_AUTH_URL: *origin
       AMATE_MODE: production
-      AMATE_CONNECT_PROVIDER: ${PROVIDER:-proxy}
   collab:
     environment:
       COLLABORATION_ALLOWED_ORIGINS: *origin
@@ -25,7 +25,7 @@ services:
   app-runtime:
     environment: *remote
   proxy:
-    networks: [default, edge]
+    networks: [default, edge, applications]
     environment:
       AMATE_HOST: ${CONNECT_HOST}
       AMATE_AUTHORITY: ${CONNECT_HOST}

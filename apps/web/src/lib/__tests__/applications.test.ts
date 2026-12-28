@@ -98,10 +98,28 @@ describe('app runtime boundary', () => {
     expect(applicationRuntime(github, { AMATE_APP_HOSTS:github, AMATE_APP_ORIGIN:'https://other.github.io' })).toBeTruthy();
     expect(applicationRuntime('http://localhost:3080', { AMATE_APP_HOSTS: 'http://localhost:3080', AMATE_APP_ORIGIN: 'http://localhost:3081', AMATE_APP_LOCAL: '1' })).toBeNull();
   });
+  it('limits gateway apps to exact private Connect endpoints and honors explicit runtime configuration', () => {
+    const tail = 'https://editor.example.ts.net';
+    const gateway = (provider: string, url: string, origin = '', editor = url) =>
+      applicationRuntime(editor, { AMATE_CONNECT_PROVIDER: provider, AMATE_APP_HOSTS: url, AMATE_APP_ORIGIN: origin });
+    for (const provider of ['tailscale', 'proxy']) {
+      expect(gateway(provider, tail)?.origin).toBe(tail + '/_amate/apps');
+      expect(gateway(provider, tail, '', host)).toBeNull();
+      expect(gateway(provider, tail, tail)).toBeNull();
+      expect(gateway(provider, tail, host)?.origin).toBe(host);
+      for (const invalid of [host, tail + '.example.org', tail + ':443', tail + '/run', tail + ',' + host, 'http://editor.example.ts.net'])
+        expect(gateway(provider, invalid)).toBeNull();
+    }
+    expect(gateway('cloudflare', tail)).toBeNull();
+    expect(gateway('lan', 'https://192.168.0.2')?.origin).toBe('https://192.168.0.2/_amate/apps');
+    expect(gateway('lan', 'https://192.168.example.net')).toBeNull();
+    expect(gateway('lan', 'https://172.32.1.1')).toBeNull();
+  });
   it('binds the exact child and protocol stage and rejects unsupported or oversized messages', () => {
     const child = {} as Window, nonce = randomUUID();
-    const hello = { source: child, data: 'amate:hello:' + nonce };
+    const hello = { origin: 'null', source: child, data: 'amate:hello:' + nonce };
     expect(acceptsHello(hello, child, nonce, 'hello')).toBe(true);
+    expect(acceptsHello({ ...hello, origin: host }, child, nonce, 'hello')).toBe(false);
     expect(acceptsHello(hello, {} as Window, nonce, 'hello')).toBe(false);
     expect(acceptsHello(hello, child, nonce, 'running')).toBe(false);
     const limits = { ...appLimits(), messagesPerSecond: 2 };

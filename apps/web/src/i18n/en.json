@@ -1,4 +1,5 @@
 {
+  "Las apps integradas usan esta misma dirección HTTPS y se ejecutan aisladas en tu navegador. Mantén el acceso privado.": "Embedded apps use this HTTPS address and run in isolation in your browser. Keep access private.",
   "Uso personal en un equipo. Las operaciones se procesan una a la vez.": "Personal use on one computer. Operations run one at a time.",
   "Equipos que prefieren PostgreSQL administrado en la nube.": "Teams that prefer managed PostgreSQL in the cloud.",
   "Organizaciones y equipos que administran sus propios datos. Incluido con Amate Server.": "Organizations and teams that manage their own data. Included with Amate Server.",

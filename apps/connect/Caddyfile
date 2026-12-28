@@ -19,6 +19,23 @@
 		@insecure expression `"{$AMATE_PROTO}" == "https" && {http.request.host} != "proxy" && {http.request.header.X-Forwarded-Proto} != "https"`
 		respond @insecure 403
 
+		# Only the fixed bootstrap reaches the isolated service. Never forward credentials.
+		@bootstrap {
+			method GET
+			path /_amate/apps/run
+			header Sec-Fetch-Dest iframe
+			header Sec-Fetch-Site same-origin
+			expression `"{$AMATE_PROTO}" == "https"`
+		}
+		reverse_proxy @bootstrap app-runtime:3081 {
+			header_up -Cookie
+			header_up -Authorization
+			header_up -Proxy-Authorization
+			header_up -Tailscale-*
+			header_down -Set-Cookie
+		}
+		respond /_amate/apps/* 403
+
 		@socket {
 			path /collab /collab/*
 			header Upgrade websocket

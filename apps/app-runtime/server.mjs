@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { runtimeHosts } from './origins.mjs';
+import { privateRuntimeBase, runtimeHosts } from './origins.mjs';
 
 const brand = new URL('../web/public/brand/', import.meta.url);
 const font = file => readFileSync(new URL('fonts/' + file, brand)).toString('base64');
@@ -13,8 +13,9 @@ const styles = readFileSync(new URL('amate-tokens.css', brand), 'utf8') +
   'pre,code,kbd,samp{font-family:var(--amate-font-mono)}' +
   'input,button,select,textarea{font:inherit}input,button,select{font-weight:500}h1,h2,h3,h4,h5,h6,strong,b{font-weight:600}*{box-sizing:border-box}';
 const digest = createHash('sha256').update(script).digest('base64');
-const origin = process.env.AMATE_APP_ORIGIN;
-const hosts = runtimeHosts(origin, process.env.AMATE_APP_HOSTS, process.env.AMATE_APP_LOCAL);
+const gateway = privateRuntimeBase(process.env);
+const origin = gateway ?? process.env.AMATE_APP_ORIGIN;
+const hosts = gateway ? [process.env.AMATE_APP_HOSTS] : runtimeHosts(origin, process.env.AMATE_APP_HOSTS, process.env.AMATE_APP_LOCAL);
 const valid = hosts.length > 0;
 const server = createServer((req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -22,13 +23,16 @@ const server = createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; sandbox");
   if (req.url === '/health' && req.method === 'GET') { res.end(valid ? 'ready' : 'disabled'); return; }
-  if (!valid || req.headers.host !== new URL(origin).host || req.method !== 'GET' || req.headers.cookie || req.headers.authorization || req.headers['sec-fetch-site'] !== 'cross-site') {
+  const allowedFetch = gateway
+    ? req.headers['sec-fetch-dest'] === 'iframe' && req.headers['sec-fetch-site'] === 'same-origin'
+    : req.headers['sec-fetch-site'] === 'cross-site';
+  if (!valid || !allowedFetch || req.headers.host !== new URL(origin).host || req.method !== 'GET' || req.headers.cookie || req.headers.authorization) {
     res.writeHead(403).end(); return;
   }
   let url;
   try { url = new URL(req.url, origin); } catch { res.writeHead(400).end(); return; }
   const host = url.searchParams.get('host');
-  if (url.pathname !== '/run' || !hosts.includes(host)) { res.writeHead(404).end(); return; }
+  if (url.pathname !== (gateway ? '/_amate/apps/run' : '/run') || !hosts.includes(host)) { res.writeHead(404).end(); return; }
   res.setHeader('Content-Security-Policy', "sandbox allow-scripts; default-src 'none'; script-src 'sha256-" + digest +
     "' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors " + host);
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), fullscreen=(), display-capture=(), clipboard-read=(), clipboard-write=(), accelerometer=(), gyroscope=(), magnetometer=(), publickey-credentials-get=(), storage-access=()');
