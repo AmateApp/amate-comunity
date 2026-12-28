@@ -56,7 +56,7 @@ async function handle(request: Request, context: Context) {
           !recent && params.has('conversation') ? conversationPage(actor, w, { id: selected, limit: 1 }).then(p => p.items[0]) : recent,
           params.has('recent') ? latestConversationId(actor, w) : undefined]);
         result = { conversations, selected, current, latest, ...history };
-      } else if (params.has('personal')) result = await personalSettings(actor, w);
+      } else if (params.has('personal')) result = await personalSettings(actor, w, params.has('welcome'));
       else if (params.has('gateway')) result = await gatewayCatalog(actor, w, country);
       else if (params.has('settings')) result = await scribaSettings(actor, w, country);
       else result = await scribaHistory(actor, w);

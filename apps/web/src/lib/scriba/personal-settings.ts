@@ -1,4 +1,4 @@
-import { getDb, workspaces } from '@amate/db';
+import { getDb, user, workspaces } from '@amate/db';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { AppError } from '../errors';
@@ -25,7 +25,8 @@ import {
 } from './preferences';
 import { memberAccessToken, oauthAvailability, revokeChatgpt } from './oauth';
 import { personalCatalog } from './personal-models';
-import { finishCompanionSetup } from './companion-profile';
+import { discoverHostModels, usesHostOllama, verifyServerModel } from './server-ollama';
+import { companionProfile, finishCompanionSetup } from './companion-profile';
 
 const revision = z.number().int().nonnegative();
 const keySelection = z.strictObject({ mode: z.literal('key'), provider: providers, key: apiKey.optional() });
@@ -43,20 +44,30 @@ const update = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('off'), revision }),
   z.strictObject({ mode: z.literal('workspace'), revision }),
 ]);
-export async function personalSettings(actor: Actor, w: string) {
+export async function personalSettings(actor: Actor, w: string, welcome = false) {
   const membership = await access(actor, w);
   const [row, [space]] = await Promise.all([
     preference(membership),
     getDb().select({ model: workspaces.scribaModel }).from(workspaces).where(eq(workspaces.id, w)),
   ]);
   const native = nativeCatalog();
+  const serverOllama = process.env.AMATE_AI_PROVIDER === 'ollama';
+  let hostModels: string[] = [];
+  // Host inventory belongs to the installer, not every workspace administrator.
+  if (welcome && serverOllama && membership.role === 'admin' &&
+      (await companionProfile(actor.userId)).setupWorkspaceId === w) {
+    const accounts = await getDb().select({ id: user.id }).from(user).limit(2);
+    if (accounts.length === 1 && accounts[0].id === actor.userId) hostModels = await discoverHostModels();
+  }
   return {
     active: row?.mode === 'gateway'
       ? { ...publicPreference(row), mode: 'off' as const, model: '' } : publicPreference(row),
     admin: membership.role === 'admin',
     workspaceModel: native ? space.model ?? native[0].id : '',
     native: Boolean(native),
-    serverOllama: process.env.AMATE_AI_PROVIDER === 'ollama',
+    serverOllama,
+    hostModels,
+    usingHostOllama: serverOllama && usesHostOllama(),
     subscriptionsEnabled: scribaSubscriptionsEnabled(),
     oauth: oauthAvailability(),
   };
@@ -129,6 +140,14 @@ export async function savePersonalSettings(actor: Actor, w: string, raw: unknown
       (input.mode === 'workspace' && process.env.AMATE_AI_PROVIDER !== 'ollama') ||
       (input.mode === 'subscription' && input.provider !== 'openai'))) {
     throw new AppError('setup_source', 'Elige Ollama, una clave de API o tu suscripción de ChatGPT.', 422);
+  }
+  if (completingSetup && input.mode === 'workspace') {
+    const profile = await companionProfile(id.userId);
+    if (profile.setupWorkspaceId !== w)
+      throw new AppError('companion_setup', 'Vuelve a abrir tu espacio para retomar la configuración.', 409);
+    const { workspaceModel } = await personalSettings(actor, w);
+    if (!nativeCatalog().some(item => item.id === workspaceModel)) throw modelError();
+    await verifyServerModel(workspaceModel.slice('ollama/'.length));
   }
   if (input.mode === 'gateway') {
     requireGateway();

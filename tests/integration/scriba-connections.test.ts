@@ -131,6 +131,11 @@ it('requires all onboarding steps and rejects hosted inference even on a direct 
   await expect(configureConnect(me, workspace, { provider: 'tailscale', origin: 'https://invalid.org' })).rejects.toMatchObject({ code: 'connect_origin' });
   const setup = await configureConnect(me, workspace, { provider: 'local' });
   await expect(savePersonalSettings(me, workspace, { mode: 'gateway', revision: 0 }, true)).rejects.toMatchObject({ code: 'setup_source' });
+  vi.stubEnv('AMATE_AI_PROVIDER', 'ollama');
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Ollama offline')));
+  await expect(savePersonalSettings(me, workspace, { mode: 'workspace', revision: 0 }, true))
+    .rejects.toMatchObject({ code: 'scriba_ollama_unavailable' });
+  expect((await companionProfile(me.userId)).setupWorkspaceId).toBe(workspace);
   expect(await savePersonalSettings(me, workspace, skip, true)).toMatchObject({ mode: 'off', revision: 1 });
   expect(await companionProfile(me.userId)).toEqual({ name: 'Amber', setupWorkspaceId: null, setup });
   const connect = { provider: 'tailscale', origin: 'https://amate.private.ts.net' };
