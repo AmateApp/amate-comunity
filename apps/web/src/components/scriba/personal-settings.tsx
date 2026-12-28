@@ -53,10 +53,11 @@ export function PersonalScribaSettings({ workspace, notify, onComplete }: Props)
     return () => window.removeEventListener('focus', refresh);
   }, [onComplete]);
   const url = '/api/workspaces/' + workspace + '/scriba';
+  const settingsUrl = url + (onComplete ? '?personal&welcome' : '?personal');
   useEffect(() => {
     const ac = new AbortController();
     setError('');
-    void request<PersonalSettings>(url + '?personal', { signal: ac.signal, cache: 'no-store' })
+    void request<PersonalSettings>(settingsUrl, { signal: ac.signal, cache: 'no-store' })
       .then((row) => {
         if (!ac.signal.aborted) setSettings(row);
       })
@@ -64,7 +65,7 @@ export function PersonalScribaSettings({ workspace, notify, onComplete }: Props)
         if (!ac.signal.aborted) setError(e.message);
       });
     return () => ac.abort();
-  }, [url, reload]);
+  }, [settingsUrl, reload]);
   useEffect(() => {
     const location = new URL(window.location.href);
     const result = location.searchParams.get('connection');
@@ -158,7 +159,10 @@ function ConnectionForm({
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [hostModel, setHostModel] = useState('');
   const [modelMessage, setModelMessage] = useState('');
+  const pendingHostModel = mode === 'workspace' && settings.hostModels.includes(hostModel) &&
+    (!settings.usingHostOllama || settings.workspaceModel !== 'ollama/' + hostModel);
   const same = mode === active.mode && provider === active.provider;
   const needsKey = mode === 'key' || (mode === 'subscription' && provider === 'anthropic');
   const needsOAuth = mode === 'subscription' && provider !== 'anthropic';
@@ -332,7 +336,23 @@ function ConnectionForm({
             </Select>
           </label>
         )}
-        {mode === 'workspace' && <p>{t('Si el servidor aún no tiene el modelo, ejecuta make ai para instalarlo.')}</p>}
+        {mode === 'workspace' && onComplete && settings.hostModels.length > 0 && (
+          <details>
+            <summary>{t('Modelos de Ollama detectados en el servidor')}</summary>
+            <label className="scriba-field">{t('Modelo para la configuración del servidor')}
+              <select className="input" value={hostModel} onChange={event => setHostModel(event.target.value)}>
+                <option value="">{t('Elige un modelo')}</option>
+                {settings.hostModels.map(name => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+            {pendingHostModel && <>
+              <p>{t('Actualiza estas líneas en .local/server.env y repite el comando de inicio o conexión. Después vuelve para probar el modelo.')}</p>
+              <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{`OLLAMA_BASE_URL=http://host.docker.internal:11434/v1\nOLLAMA_MODEL=${hostModel}`}</pre>
+            </>}
+          </details>
+        )}
+        {mode === 'workspace' && onComplete && !pendingHostModel && <p>{t('Al continuar, Amate probará el modelo activo del servidor con un mensaje de prueba.')}</p>}
+        {mode === 'workspace' && !pendingHostModel && !settings.usingHostOllama && <p>{t('Si el servidor aún no tiene el modelo, ejecuta make ai para instalarlo.')}</p>}
         {(mode === 'key' || (!onComplete && (needsKey || needsOAuth))) && (
           <SettingsRow label={t('Proveedor')} htmlFor="scriba-provider">
             <Select value={provider} disabled={busy || loading} onValueChange={value => choose(mode, value as Provider)}>
@@ -499,7 +519,7 @@ function ConnectionForm({
         </p>
       )}
       {(!needsOAuth || hasKey) && (
-        <Button type="submit" disabled={busy || loading || (mode !== 'workspace' && !model.trim()) || !canSave}>
+        <Button type="submit" disabled={busy || loading || pendingHostModel || (mode !== 'workspace' && !model.trim()) || !canSave}>
           {t(busy ? 'Guardando…' : onComplete ? 'Continuar' : 'Guardar configuración')}
         </Button>
       )}

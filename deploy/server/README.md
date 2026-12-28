@@ -110,12 +110,20 @@ The web service builds the semantic index locally. Set `KNOWLEDGE_EMBEDDINGS=off
 
 Members can choose Ollama, their own OpenAI, Anthropic or Google key, a [ChatGPT connection](../../PRODUCT.md#model-connections), or no model. External services receive the context sent to them. Disable personal subscription connections with `SCRIBA_SUBSCRIPTIONS_ENABLED=false`.
 
-Run `make ai` to start the bundled Ollama service and download its model. Allow several GB of disk space. To use an existing tool-capable model on Docker Desktop, set these values in `.local/server.env`, replacing the name with one from `ollama list`. Repeat the startup command and run `make ai` to check the external endpoint.
+Run `make ai` to start bundled Ollama and download its model. Allow several GB of disk space.
+
+To use Ollama already running on the Docker Desktop host, open **Ollama → Amate Server** in the setup wizard. When the only account is setting up its first workspace as administrator, the wizard lists detected host models. Select one to preview the settings, or use `ollama list` on the host. Choose a locally installed model with tool support.
+
+[View the mobile setup example](ollama-host.png)
+
+Update `.local/server.env` with your chosen model.
 
 ```dotenv
 OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
 OLLAMA_MODEL=llama3.1:8b
 ```
+
+Repeat the original startup command, including the same `make connect` options for remote access. Run `make ai` to check the model catalog. Return to the wizard and confirm the active server model. **Continue** checks tool support and sends a short test prompt. If the check fails, retry or skip AI and configure it later.
 
 ## Publishing
 

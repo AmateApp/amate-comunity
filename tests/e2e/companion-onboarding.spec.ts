@@ -237,3 +237,43 @@ for (const mode of ['accepted', 'standalone'] as const) {
     await expect(page.locator('.scriba-trigger')).toBeVisible();
   });
 }
+
+test('preview host Ollama settings and recover from a failed server check', async ({ page }, info) => {
+  await registerTestAccount(page.request, {
+    email: 'host-' + randomUUID() + '@example.test', name: 'Rita', password: 'Amate-' + randomUUID(),
+  }, 'new');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/scriba?personal&welcome', async route => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      const response = await route.fetch();
+      return route.fulfill({ response, json: {
+        ...await response.json(), serverOllama: true, workspaceModel: 'ollama/demo:1b', hostModels: ['demo:8b'],
+      } });
+    }
+    if (request.postDataJSON().mode === 'workspace')
+      return route.fulfill({ status: 503, json: { error: 'Ollama offline' } });
+    return route.continue();
+  });
+  await page.goto('/app');
+  const next = page.getByRole('button', { name: 'Continuar', exact: true });
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'Elige la base de datos' })).toBeVisible();
+  await next.click();
+  await expect(page.getByRole('heading', { name: '¿Dónde guardarás tus documentos?' })).toBeVisible();
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'Configura Amate Connect' })).toBeVisible();
+  await next.click();
+  await page.getByText('Modelos de Ollama detectados en el servidor').click();
+  const models = page.getByLabel('Modelo para la configuración del servidor');
+  await models.selectOption('demo:8b');
+  await expect(page.getByText(/OLLAMA_MODEL=demo:8b/)).toBeVisible();
+  await expect(next).toBeDisabled();
+  await page.setViewportSize({ width: 390, height: 1300 });
+  await page.screenshot({ path: info.outputPath('ollama-host.png'), fullPage: true });
+  await models.selectOption('');
+  await next.click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByRole('button', { name: 'Continuar sin IA por ahora' }).click();
+  await expect(page.getByRole('heading', { name: 'Elige un motor de IA' })).toHaveCount(0);
+});

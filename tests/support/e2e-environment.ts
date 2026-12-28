@@ -48,7 +48,7 @@ export default async function setup() {
       COLLABORATION_HTTP_URL: 'http://127.0.0.1:1238', COLLABORATION_PUBLIC_URL: 'ws://localhost:1238',
       COLLABORATION_ALLOWED_ORIGINS: 'http://localhost:3015,http://localhost:13083', PORT: '1238', REDIS_URL: '',
       AMATE_APP_ORIGIN: 'http://127.0.0.1:13082', AMATE_APP_PORT: '13082', AMATE_APP_HOSTS: 'http://localhost:3015', AMATE_APP_LOCAL: '1',
-      MAIL_FROM: 'test@example.test', MAIL_TEST_URL: mail.url, RESEND_BASE_URL: mail.url, RESEND_API_KEY: 're_test_disposable',
+      MAIL_FROM: 'a·mate <noreply@amate.localhost>', MAIL_TEST_URL: mail.url, RESEND_BASE_URL: mail.url, RESEND_API_KEY: 're_test_disposable',
     };
     Object.assign(process.env, environment);
     await migrate(getDb(), { migrationsFolder: resolve('packages/db/migrations') });
