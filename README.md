@@ -1,5 +1,7 @@
 # Amate Community
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/amateapp-amate-comunity-7fhktj?v=a3dc2f64b103f289d76081ff73063843)](https://m8ven.ai/mcp/amateapp-amate-comunity-7fhktj?s=readme)
+
 Write Markdown together with people and AI agents. Amate runs on your computer, a home server, or infrastructure you operate. Documents, users, revisions, permissions, and the knowledge index live in your installation.
 
 [Installation](#installation) · [Product guide](PRODUCT.md) · [Database choices](docs/database.md) · [Server](deploy/server/README.md) · [Connect](apps/connect/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
