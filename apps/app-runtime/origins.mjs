@@ -22,3 +22,19 @@ export function runtimeHosts(origin, hosts, local) {
     return accepted.map(url => url.origin);
   } catch { return []; }
 }
+
+// Only Connect's private HTTPS endpoints may serve the fixed sandbox through the gateway.
+// Never reinterpret a misconfigured external runtime as permission to use this route.
+export function privateRuntimeBase(env) {
+  const { AMATE_APP_HOSTS: host, AMATE_CONNECT_PROVIDER: provider } = env;
+  if (env.AMATE_APP_ORIGIN || !host) return null;
+  try {
+    const url = exactOrigin(host);
+    if (url.protocol !== 'https:' || url.port) return null;
+    const lan = provider === 'lan' && /^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(url.hostname)
+      && /^\d+\.\d+\.\d+\.\d+$/.test(url.hostname);
+    const tailnet = (provider === 'tailscale' || provider === 'proxy')
+      && /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(url.hostname);
+    return lan || tailnet ? host + '/_amate/apps' : null;
+  } catch { return null; }
+}

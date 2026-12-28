@@ -196,6 +196,8 @@ function ConnectionForm({ workspace, current, onSaved, onCancel, endpoint }: Con
           : provider === 'cloudflare'
             ? 'Guarda el token en .local/cloudflare.token y dirige el dominio a http://proxy:8080. La web quedará accesible por Internet.'
             : 'Dirige el proxy a http://127.0.0.1:3180 con HTTPS y soporte para WebSocket.')}</p>
+        {(provider === 'lan' || provider === 'tailscale' || (provider === 'proxy' && validConnectOrigin('tailscale', origin))) &&
+          <p>{t('Las apps integradas usan esta misma dirección HTTPS y se ejecutan aisladas en tu navegador. Mantén el acceso privado.')}</p>}
         {welcome && valid && <ConnectCommand key={origin} choice={{ provider, origin }} />}
         {welcome && <p>{t('Guardaremos la configuración en Agentes. Para activar el acceso, ejecuta el comando en el servidor después de terminar la bienvenida.')}</p>}
       </div>}

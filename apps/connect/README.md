@@ -37,7 +37,7 @@ You can omit `ORIGIN` when Amate detects exactly one address. Leave the host run
 1. [Caddy](https://caddyserver.com/docs/automatic-https) creates and renews certificates. Connect checks TLS and MCP identity inside Docker and stops the LAN connector if validation fails.
 2. Transfer **only the public certificate** `.local/amate-lan.crt` over a trusted channel. Compare its fingerprint with the one shown by the operator. To print it again, run `openssl x509 -in .local/amate-lan.crt -noout -fingerprint -sha256`.
 3. Install the root certificate on each device you administer, including the server if you browse there. Trust applies beyond Amate. Protect the Docker host and the private keys in `lan-pki`. Never share that volume. Remove trust from every device when retiring the CA or if the keys are compromised.
-4. Open the HTTPS origin on each device. Resolve certificate warnings before proceeding. Some MCP clients decline private roots. Consider Tailscale or a proxy with a recognized certificate in that case. Embedded apps that require two separate domains stay disabled on an IP address.
+4. Open the HTTPS origin on each device. Resolve certificate warnings before proceeding. Some MCP clients decline private roots. Consider Tailscale or a proxy with a recognized certificate in that case. Embedded apps use the same private HTTPS endpoint by default.
 
 If the address changes, update the reservation and run the command with the new origin.
 
@@ -86,7 +86,13 @@ Terminate TLS on the same host. Forward traffic to `http://127.0.0.1:3180`, pres
 make connect PROVIDER=proxy ORIGIN=https://workspace.example.org
 ```
 
-For remote mini apps, set `AMATE_APP_ORIGIN` to a second HTTPS site on a different registrable domain in `.local/server.env`. Forward its host header and traffic to `http://127.0.0.1:3181`. Keep authentication cookies separate and repeat the Connect command.
+### Embedded apps
+
+LAN, Tailscale and an existing Tailscale Serve proxy at `https://node.tailnet.ts.net` work without another domain. After upgrading, repeat the same Connect command. Keep the endpoint private (Serve only, never Funnel). Preserve the Host and Sec-Fetch headers. Use a current browser. No additional ports need to be exposed.
+
+The gateway strips credentials from iframe requests to `/_amate/apps/run`. A local service returns only the fixed bootstrap. App code runs in the device browser in an opaque sandbox enforced by both the iframe and the response policy. The editor checks the opaque origin before sending code. This mode relies on browser sandboxing instead of a separate site. A Tailscale hostname alone does not prove that access is private.
+
+For public deployments or additional site isolation, set `AMATE_APP_ORIGIN` to a second HTTPS site on a different registrable domain in `.local/server.env`. Forward its host header and traffic to `http://127.0.0.1:3181` (adjust for `AMATE_APP_PORT`). Keep authentication cookies separate and repeat the Connect command.
 
 ## Verify an agent
 
