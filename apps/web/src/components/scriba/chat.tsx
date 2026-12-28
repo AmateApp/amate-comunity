@@ -68,7 +68,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
   const [queuedPrompt, setQueuedPrompt] = useState<{ blockId: string; text: string }>();
   const appTarget = preview?.session?.target;
   const contextual = !!appTarget && !exchange;
-  const submittedDraft = useRef<{ requestId: string; text: string } | null>(null);
+  const pendingCompletion = useRef<string | null>(null);
   useEffect(() => () => activeRequest.current?.controller.abort(), []);
   const [open, setOpen] = useState(false);
   const [modalContext, setModalContext] = useState(false);
@@ -166,12 +166,10 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
     if (turn.changes?.documents || turn.steps.some(step => step.state === 'done' &&
       (step.createdDocumentId || (step.change && !step.change.undone)))) notify('completion', turn.requestId);
   }
-  function finishDraft(turn: Turn) {
-    const draft = submittedDraft.current;
-    if (!draft || turn.requestId !== draft.requestId || turn.state === 'working') return;
-    if (turn.state === 'failed') setText(current => current || draft.text);
-    else announceCompletion(turn);
-    submittedDraft.current = null;
+  function finishTurn(turn: Turn) {
+    if (pendingCompletion.current !== turn.requestId || turn.state === 'working') return;
+    pendingCompletion.current = null;
+    announceCompletion(turn);
   }
   useEffect(() => {
     const reconnect = () => setReload(n => n + 1);
@@ -193,7 +191,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
         if (ac.signal.aborted || generation !== threadGeneration.current) return;
         setTurns(previous => data.turns.map(saved => reconcileTurn(saved, previous.find(row => row.requestId === saved.requestId))));
         const latest = data.turns.at(-1);
-        if (latest) finishDraft(latest);
+        if (latest) finishTurn(latest);
         setHasOlder(data.hasOlder);
         setConversations(data.conversations);
         setPreviousConversation(data.latest ?? null);
@@ -204,7 +202,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
         setLoadError('');
         const pending = data.turns.findLast(row => row.state === 'working');
         if (pending) {
-          submittedDraft.current ??= { requestId: pending.requestId, text: pending.question };
+          pendingCompletion.current ??= pending.requestId;
           setGreeting('finished');
           setActiveTurnId(pending.requestId);
           followPendingDraft(pending);
@@ -242,7 +240,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
     window.addEventListener('amate-close-application', closeEditor);
     return () => { window.removeEventListener('amate-edit-application', openDraft); window.removeEventListener('amate-close-application', closeEditor); };
   }, []);
-  const submitQueued = useEffectEvent((value: string) => { void send(value, true); });
+  const submitQueued = useEffectEvent((value: string) => { void send(value, 'block'); });
   useEffect(() => {
     if (!queuedPrompt || !ready || busy || uploading || dictating || !open || appTarget?.blockId !== queuedPrompt.blockId) return;
     setQueuedPrompt(undefined);
@@ -289,7 +287,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
     setHighlightDraft(undefined); setAttachments([]); draftAttempt.current = null;
     if (!keepBlockPreview) preview?.clear();
     contextBlock.current = undefined; setQueuedPrompt(undefined);
-    submittedDraft.current = null;
+    pendingCompletion.current = null;
     setReady(false); setTurns([]); setText(''); setError(''); setLoadError(''); setActiveTurnId(undefined); setCurrentSession(undefined); setSelected(id);
   }
   async function changeMemory(enabled: boolean) {
@@ -329,7 +327,8 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
       setStopPending(current => current === requestId ? undefined : current);
     }
   }
-  async function send(value: string, fromBlock = false) {
+  async function send(value: string, source: 'composer' | 'block' | 'continue' = 'composer') {
+    const fromBlock = source === 'block';
     const highlights = !fromBlock && highlightDraft ? { documentId: highlightDraft.documentId, authorKeys: highlightDraft.authorKeys } : undefined;
     const files = fromBlock ? [] : attachments;
     const question = value.trim() || (files.length ? t('Analiza los archivos adjuntos.') : '');
@@ -337,6 +336,12 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
     const generation = threadGeneration.current;
     sendGeneration.current = generation;
     const sameThread = () => generation === threadGeneration.current;
+    // Once accepted, a failed turn can be continued from history. Only restore
+    // unaccepted input, and never overwrite a newer message.
+    if (source === 'composer') setText('');
+    const restoreInput = () => {
+      if (source !== 'continue') setText(current => current || value);
+    };
     setGreeting('finished');
     const intent = !highlights && !appTarget && exchangeIntent(question, files.length > 0);
     if (intent) {
@@ -359,8 +364,12 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
           setExchange({ seed: { kind: intent, text: addressed?.text ?? question, peers: addressed?.peers,
             documentId: target.id }, unread: false });
         }
-        if (sameThread()) setText('');
-      } catch (e) { if (sameThread()) setError((e as Error).message); }
+      } catch (e) {
+        if (sameThread()) {
+          restoreInput();
+          setError((e as Error).message);
+        }
+      }
       finally { setSending(false); }
       return;
     }
@@ -414,9 +423,8 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
         settleSubmission();
         if (controller.signal.aborted || !sameThread()) return;
         accepted = true;
-        submittedDraft.current = { requestId, text: value || question };
+        pendingCompletion.current = requestId;
         if (!fromBlock) {
-          setText(current => current === value ? '' : current);
           setAttachments([]);
           setHighlightDraft(undefined);
         }
@@ -426,7 +434,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
       if (turn.changes) { onChange(turn.changes); if (turn.changes.documents) window.dispatchEvent(new Event('amate-applications-changed')); }
       if (!sameThread()) { announceCompletion(turn); return; }
       update(row => reconcileTurn(turn, row));
-      finishDraft(turn);
+      finishTurn(turn);
       followDraft(turn.steps.findLast(step => (step.application ?? step.editingApplication)?.documentId === documentId));
       const prepared = turn.state === 'done' && turn.steps.find(step => step.state === 'done' && step.exchangeKind)?.exchangeKind;
       if (prepared) setExchange({ seed: { kind: prepared, text: question, documentId: prepared === 'message' ? undefined : exchangeDocument(question, [...documentIndex.values()], openDocumentId, prepared).id }, unread: false });
@@ -438,7 +446,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
           setReload(n => n + 1);
         } else {
           setError(message);
-          if (fromBlock) setText(current => current || value);
+          restoreInput();
           setTurns(rows => rows.filter(row => row.requestId !== requestId));
         }
       }
@@ -525,7 +533,7 @@ export function ScribaChat({ workspace, userId, userName, documents, refreshDocu
         {turns.map(turn => <ChatTurn key={turn.requestId} turn={turn} documents={documentIndex}
           onContinue={turn === latest && ready && !busy && !uploading && !dictating && !attachments.length &&
             (turn.state === 'failed' || turn.steps.some(step => step.state === 'failed') || hasPendingDeliverables(turn))
-            ? () => void send(t('Continúa la consulta anterior. Revisa lo guardado y completa lo pendiente.')) : undefined}/>)}
+            ? () => void send(t('Continúa la consulta anterior. Revisa lo guardado y completa lo pendiente.'), 'continue') : undefined}/>)}
       </ConversationScroll>
       <div className="scriba-compose">
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement ? t(announcement) : ''}</span>
