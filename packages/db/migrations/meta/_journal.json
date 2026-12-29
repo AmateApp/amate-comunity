@@ -505,6 +505,13 @@
       "when": 1798054538389,
       "tag": "0071_operator_resource_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1798557978385,
+      "tag": "0072_collaborative_applications",
+      "breakpoints": true
     }
   ]
 }

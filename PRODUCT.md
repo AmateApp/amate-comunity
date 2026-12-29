@@ -106,6 +106,8 @@ For MCP, `read_database` discovers blocks, properties and paginated records. Pas
 
 Insert a mini app into an editable page. Start from a calculator, form or comparison example, or describe a tool to Amber. The private conversation is linked to the selected block. A working preview remains available while an update loads. Reduced motion preferences apply to the loading state.
 
+For group activities, choose **Star duel** or **Live poll** in an empty block, or request a collaborative app from Amber. Signed-in readers select **Join** on the same page. Each source version has separate data. Editors can run activities and send individual feedback. See [collaborative mini apps](docs/collaborative-mini-apps.md) for access rules and the shared-state API.
+
 Apps start near the viewport. Expand, stop, restart or return to the page from the block. Each tab limits active apps. An unused offscreen app can release its slot. Apps you have interacted with retain their inputs while you scroll. On desktop the editor and chat can appear together. Mobile lets you switch between them.
 
 See the Spanish interface in the [page](docs/screenshots/mini-apps/in-page.png), [desktop editor](docs/screenshots/mini-apps/desktop-light.png) and [expanded mobile view](docs/screenshots/mini-apps/mobile-dark.png). The [screenshot directory](docs/screenshots/mini-apps/) includes creation, chat, keyboard and theme examples.

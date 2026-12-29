@@ -133,3 +133,16 @@ describe('app runtime boundary', () => {
       expect(() => bridgeReader(limits)(value, 2000)).toThrow();
   });
 });
+
+it('accepts bounded shared changes and never lets the frame supply authority or select another app', () => {
+  const read = bridgeReader(appLimits());
+  const change = { scope: 'submission', expectedRevision: 0, managedRevision: 3, value: '{"vote":2}' };
+  const write = { type: 'write-shared', id: 2, change };
+  expect(read(JSON.stringify({ type: 'read-shared', id: 1 }), 0).type).toBe('read-shared');
+  expect(read(JSON.stringify(write), 0)).toEqual(write);
+  for (const invalid of [{ userId: 'other' }, { canManage: true }, { applicationId: randomUUID() }, { recipient: randomUUID() },
+    { scope: 'delivery' }, { scope: 'unknown' }, { expectedRevision: -1 }, { value: '{' }, { value: JSON.stringify('Ω'.repeat(8192)) }]) {
+    expect(() => read(JSON.stringify({ ...write, change: { ...change, ...invalid } }), 0)).toThrow();
+  }
+  expect(appSourceSchema.safeParse({ ...sample, capabilities: ['shared-state', 'shared-state'] }).success).toBe(false);
+});
