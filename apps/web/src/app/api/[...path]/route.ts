@@ -268,7 +268,7 @@ async function handle(request: Request, context: Context) {
         const { applicationRuntime } = await import('@/lib/applications/config');
         const input = appRequest.parse(await body());
         const runtime = applicationRuntime(new URL(appUrl).origin);
-        if (!runtime && ['read-state', 'write-state', 'consent'].includes(input.action))
+        if (!runtime && ['read-state', 'write-state', 'consent', 'read-shared', 'write-shared'].includes(input.action))
           throw new AppError('configuration', 'La ejecución de aplicaciones no está configurada.', 503);
         const value = await service.application(actor, documentId, input);
         result = input.action === 'describe' ? { ...value as object, runtime } : value;

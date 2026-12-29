@@ -25,7 +25,7 @@ function compile(source: AppSource, limits: AppLimits, signal: AbortSignal) {
 
 type RunContext = {
   runtime: ApplicationRuntime; documentId: string; applicationId: string; versionId: string | null; draftId?: string;
-  title: string; height: number; consent: boolean; publicSourceUrl?: string;
+  title: string; height: number; consent: boolean; collaborative?: boolean; publicSourceUrl?: string;
 };
 export type RunCallbacks = {
   ready(rendered: boolean): void;
@@ -47,6 +47,7 @@ function mountFrame(container: HTMLElement, ctx: RunContext, bundle: { js: strin
   ready(rendered: boolean): void; error: RunCallbacks['error']; retain(): void;
 }) {
   const { limits } = ctx.runtime;
+  const shared = !!(ctx.collaborative && ctx.versionId && !ctx.draftId && !ctx.publicSourceUrl);
   const frame = document.createElement('iframe');
   const nonce = crypto.randomUUID();
   let stage = 'loading', port: MessagePort | undefined;
@@ -78,6 +79,15 @@ function mountFrame(container: HTMLElement, ctx: RunContext, bundle: { js: strin
           const start = { type: 'start', ...bundle, stateBytes: limits.stateBytes, messageBytes: limits.messageBytes };
           port!.postMessage(synchronized ? { ...start, appearance: applicationAppearance() } : start);
           if (synchronized) observeAppearance(() => port!.postMessage({ type: 'appearance', appearance: applicationAppearance() }), signal);
+          if (shared) {
+            const refresh = () => port!.postMessage({ type: 'shared-changed' });
+            window.addEventListener('amate-application-sync', event => {
+              const { documentId, versionId } = (event as CustomEvent).detail;
+              if (documentId === ctx.documentId && (!versionId || versionId === ctx.versionId)) refresh();
+            }, { signal });
+            window.addEventListener('focus', refresh, { signal });
+            window.addEventListener('online', refresh, { signal });
+          }
           if (!msg.phase) ready(false);
           return;
         }
@@ -100,7 +110,13 @@ function mountFrame(container: HTMLElement, ctx: RunContext, bundle: { js: strin
         lastId = msg.id; inFlight++;
         let ok = false, value = null;
         try {
-          if (!ctx.publicSourceUrl && ctx.versionId && !ctx.draftId && ctx.consent) {
+          if (msg.type === 'read-shared' || msg.type === 'write-shared') {
+            if (shared && ctx.versionId) {
+              const result = await appCall(ctx.documentId, { applicationId: ctx.applicationId, versionId: ctx.versionId,
+                ...(msg.type === 'write-shared' ? { action: 'write-shared', change: msg.change } : { action: 'read-shared' }) }, signal);
+              value = JSON.stringify(result); ok = true;
+            }
+          } else if (!ctx.publicSourceUrl && ctx.versionId && !ctx.draftId && ctx.consent) {
             const result = await appCall<{ value?: string | null }>(ctx.documentId, { applicationId: ctx.applicationId, versionId: ctx.versionId,
               ...(msg.type === 'write-state' ? { action: 'write-state', value: msg.value } : { action: 'read-state' }) }, signal);
             value = result.value ?? null; ok = true;
@@ -127,7 +143,7 @@ function mountFrame(container: HTMLElement, ctx: RunContext, bundle: { js: strin
     stage = 'hello';
     frame.contentWindow?.postMessage('amate:probe', '*');
   };
-  frame.src = ctx.runtime.origin + '/run?host=' + encodeURIComponent(location.origin) + '&ready=loaded&protocol=2' + (ctx.draftId ? '' : '&activity=1') + '#' + nonce;
+  frame.src = ctx.runtime.origin + '/run?host=' + encodeURIComponent(location.origin) + '&ready=loaded&protocol=2' + (ctx.draftId ? '' : '&activity=1') + (shared ? '&shared=1' : '') + '#' + nonce;
   container.append(frame);
 }
 
@@ -166,7 +182,7 @@ export function applicationPlayer(container: HTMLElement) {
     const { limits } = ctx.runtime;
     // Editing sessions have no personal state, so a new revision can replace the
     // running preview after rendering. Reader sessions keep consent tied to one version.
-    const nextScope = JSON.stringify([ctx.documentId, ctx.applicationId, ctx.draftId ? 'editor' : ctx.versionId, ctx.consent, ctx.runtime, ctx.publicSourceUrl]);
+    const nextScope = JSON.stringify([ctx.documentId, ctx.applicationId, ctx.draftId ? 'editor' : ctx.versionId, ctx.consent, ctx.collaborative, ctx.runtime, ctx.publicSourceUrl]);
     cancelPending();
     if (scope !== nextScope || !ctx.draftId) clearFrames();
     scope = nextScope;

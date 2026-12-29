@@ -33,7 +33,7 @@ html:has(.amate-application:modal) { overflow: hidden; }
 .amate-application[data-inline]:not(:modal) { border: 0; border-radius: 0; background: transparent; }
 .amate-application[data-inline]:not(:modal) .application-header { border: 0; padding-inline: 0; }
 .amate-application[data-inline]:not(:modal) iframe { border-radius: 0; }
-.amate-application[data-inline] .application-preview:not(:has(iframe:not([data-preparing]))) { min-height: var(--application-placeholder-height, var(--application-height)); }
+.amate-application[data-inline] .application-preview:not(:has(iframe:not([data-preparing]), .application-join)) { min-height: var(--application-placeholder-height, var(--application-height)); }
 /* Reserve the app's own height. Keep a working preview interactive during a rebuild. */
 .application-result:has(iframe:not([data-preparing])) + .application-skeleton { display: none; }
 .application-skeleton {
@@ -80,9 +80,11 @@ html:has(.amate-application:modal) { overflow: hidden; }
   30%, 70% { opacity: 1; }
   100% { transform: translate(28%, 28%); opacity: 0; }
 }
-.amate-application .application-inline-status { padding-block: 10px; margin: 0; font-size: 13px; color: var(--amate-muted); }
+.amate-application .application-inline-status { padding: 10px 14px; margin: 0; font-size: 13px; color: var(--amate-muted); }
 .amate-application[data-inline] .application-standby { min-height: 0; padding: 10px 0; place-content: start; text-align: start; }
 .amate-application .application-standby p, .application-empty > p, .application-code > p { color: var(--amate-muted); margin: 0; }
+.application-join { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 14px; border-radius: 8px; background: var(--amate-background); }
+.application-join p { flex: 1 1 260px; font-size: 13px; }
 .application-empty { padding: clamp(18px, 4vw, 30px); }
 .application-empty > svg { color: var(--amate-muted); }
 .application-empty > label { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.035em; margin: 12px 0 3px; }
@@ -90,6 +92,8 @@ html:has(.amate-application:modal) { overflow: hidden; }
 .application-empty textarea { display: block; width: 100%; resize: vertical; min-height: 70px; padding: 10px 12px; border: 1px solid var(--amate-border-subtle); border-radius: 7px; background: var(--amate-surface); font: inherit; }
 .application-empty-controls, .application-suggestions, .application-footer, .application-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .application-empty-controls { justify-content: space-between; margin-top: 10px; }
+.application-examples { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--amate-border-subtle); }
+.application-examples > span { color: var(--amate-muted); font-size: 13px; margin-inline-end: auto; }
 .application-suggestions { gap: 4px; }
 .application-suggestions button { padding: 5px 8px; border: 1px solid var(--amate-border-subtle); border-radius: 6px; font-size: 12px; color: var(--amate-muted); }
 .application-footer { justify-content: space-between; gap: 6px; padding: 9px 14px; border-top: 1px solid var(--amate-border-subtle); }

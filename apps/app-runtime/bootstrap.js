@@ -33,13 +33,57 @@
       if (pending.size >= 4) return Promise.reject(new Error('Busy'));
       const id = ++seq;
       return new Promise((resolve, reject) => {
-        const message = JSON.stringify(value === undefined ? { type, id } : { type, id, value });
+        const message = JSON.stringify(type === 'write-shared' ? { type, id, change: value } : { type, id, value });
         if (message.length > maxMessage || new TextEncoder().encode(message).length > maxMessage) { reject(new Error('Message too large')); return; }
         const timer = setTimeout(() => { pending.delete(id); reject(new Error('Request timed out')); }, 15000);
         pending.set(id, { resolve, reject, timer });
         port.postMessage(message);
       });
     }
+    function serialize(value) {
+      const json = JSON.stringify(value);
+      if (typeof json !== 'string' || new TextEncoder().encode(json).length > maxState) throw new Error('Invalid state');
+      return json;
+    }
+    // One authorized read per burst, even with multiple subscribers. An invalidation
+    // while a read is pending queues another read so older replies never win.
+    const subscribers = new Set();
+    let refreshing = false, dirty = false, refreshTimer;
+    const readShared = async () => JSON.parse(await request('read-shared'));
+    function invalidate(delay = 100) {
+      if (stage !== 'running' || !subscribers.size) return;
+      dirty = true;
+      if (refreshing || refreshTimer) return;
+      refreshTimer = setTimeout(async () => {
+        refreshTimer = undefined;
+        if (!subscribers.size) return;
+        dirty = false;
+        refreshing = true;
+        try {
+          const snapshot = await readShared();
+          for (const sub of subscribers) sub.receive(snapshot);
+        } catch (error) {
+          for (const sub of subscribers) sub.error?.(error);
+        } finally {
+          refreshing = false;
+          if (dirty) invalidate();
+        }
+      }, delay);
+    }
+    const shared = synchronized && params.get('shared') === '1' ? Object.freeze({
+      read: readShared,
+      subscribe(receive, error) {
+        const sub = { receive, error };
+        subscribers.add(sub);
+        invalidate(0);
+        return () => { subscribers.delete(sub); };
+      },
+      async write(change) {
+        const result = JSON.parse(await request('write-shared', { ...change, value: serialize(change.value) }));
+        invalidate();
+        return result.applied;
+      },
+    }) : null;
     function validAppearance(value) {
       return value && typeof value === 'object' && Object.keys(value).length === 3 &&
         (value.theme === 'dark' || value.theme === 'light') &&
@@ -70,11 +114,8 @@
         }
         Object.defineProperty(window, 'amate', { value: Object.freeze({
           readState: async () => { const value = await request('read-state'); return value === null ? null : JSON.parse(value); },
-          writeState: async value => {
-            const json = JSON.stringify(value);
-            if (typeof json !== 'string' || new TextEncoder().encode(json).length > maxState) throw new Error('Invalid state');
-            await request('write-state', json);
-          },
+          writeState: async value => { await request('write-state', serialize(value)); },
+          shared,
         }) });
         if (synchronized) window.addEventListener('keydown', event => {
           if (event.isTrusted && event.key === 'Escape' && !event.defaultPrevented && !event.repeat) send({ type: 'escape' });
@@ -112,6 +153,7 @@
         document.body.append(program);
         return;
       }
+      if (stage === 'running' && shared && data?.type === 'shared-changed') { invalidate(); return; }
       if (stage === 'running' && synchronized && data?.type === 'appearance' && Object.keys(data).length === 2 && validAppearance(data.appearance)) {
         applyAppearance(data.appearance); return;
       }
@@ -127,6 +169,7 @@
     };
     window.addEventListener('pagehide', () => {
       stage = 'closed'; sizeObserver?.disconnect(); renderObserver?.disconnect(); port.close();
+      clearTimeout(refreshTimer); subscribers.clear();
       if (scriptUrl) URL.revokeObjectURL(scriptUrl);
       for (const item of pending.values()) clearTimeout(item.timer);
       pending.clear();

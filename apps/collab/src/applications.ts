@@ -6,6 +6,7 @@ import { applicationPersonalState as personal, applicationSources as sources, ap
 import { hasRole } from '@amate/db/roles';
 import { APP_ENGINE, allowsAgentApplicationAction, appLimits, appRequest, requiresAppEditor, storedAppSource, applicationBlock, decodeAppRef, DocumentConflictError,
   getDocumentBlockId, readDocument, utf8Bytes, validateAppSize, type AppSource, type AppRef, type AppReceipt } from '@amate/editor';
+import { applicationState } from './application-state';
 import { authorize, ServiceError, type Identity } from './auth';
 import { cloneDocument, operationFingerprint, persistUpdate, replayOperation, type AppTransaction } from './persistence';
 
@@ -30,7 +31,8 @@ async function snapshot(tx: AppTransaction | ReturnType<typeof getDb>, applicati
 }
 
 export async function runApplicationOperation(identity: Identity, document: Y.Doc, raw: unknown,
-  applyCommitted: (next: Y.Doc, update: Uint8Array) => void) {
+  applyCommitted: (next: Y.Doc, update: Uint8Array) => void,
+  invalidateState: (versionId: string, privateUserId?: string) => void) {
   if (!identity.applicationService) throw new ServiceError('forbidden', 'Esta operación requiere una sesión de Amate.', 403);
   const input = appRequest.parse(raw);
   if (identity.agentClientId && !allowsAgentApplicationAction(input.action)) throw new ServiceError('forbidden', 'Esta operación requiere una sesión de Amate.', 403);
@@ -124,7 +126,8 @@ export async function runApplicationOperation(identity: Identity, document: Y.Do
       await tx.update(apps).set({ draftId: nextSource, diagnostics: null }).where(eq(apps.id, app.id));
     });
   }
-  return getDb().transaction(async tx => {
+  let invalidation: { versionId: string; privateUserId?: string } | undefined;
+  const result = await getDb().transaction(async tx => {
     const role = await authorize(identity, edit, tx, true);
     if (input.action === 'draft') return { ...await snapshot(tx, app.id, sourceId), blockId, versionId: ref.versionId };
     const currentDiagnostics = (app.diagnostics?.sourceId ?? app.draftId) === sourceId ? app.diagnostics : null;
@@ -145,11 +148,20 @@ export async function runApplicationOperation(identity: Identity, document: Y.Do
         publishedBy: version.publishedBy, publishedAt: version.publishedAt.toISOString() } };
     }
     const current = await snapshot(tx, app.id, sourceId);
+    const canCollaborate = !!version && current.source.capabilities.includes('shared-state');
+    if (input.action === 'read-shared' || input.action === 'write-shared') {
+      if (!version || !canCollaborate) throw new ServiceError('forbidden', 'Esta versión no admite colaboración.', 403);
+      const outcome = await applicationState(tx, version.id, identity.userId, hasRole(role, 'editor'), limits(),
+        input.action === 'write-shared' ? input.change : undefined);
+      if (!('applied' in outcome)) return outcome;
+      if (outcome.applied) invalidation = { versionId: version.id, privateUserId: outcome.privateUserId };
+      return { applied: outcome.applied };
+    }
     const canPersist = !!version && current.source.capabilities.includes('personal-state');
     const scope = and(eq(personal.versionId, version?.id ?? ''), eq(personal.userId, identity.userId));
     if (input.action === 'describe') {
       const [consent] = canPersist ? await tx.select({ id: personal.versionId }).from(personal).where(scope) : [];
-      return { revision: revision(), versionId: ref.versionId, number: version?.number ?? null, canPersist, consent: !!consent,
+      return { revision: revision(), versionId: ref.versionId, number: version?.number ?? null, canPersist, canCollaborate, consent: !!consent,
         ...(hasRole(role, 'editor') && { draftId: sourceId, draftTitle: current.source.title }) };
     }
     if (!version || !canPersist) throw new ServiceError('forbidden', 'Esta versión no tiene estado personal.', 403);
@@ -166,4 +178,6 @@ export async function runApplicationOperation(identity: Identity, document: Y.Do
     await tx.update(personal).set({ value: input.value }).where(scope);
     return { saved: true };
   });
+  if (invalidation) invalidateState(invalidation.versionId, invalidation.privateUserId);
+  return result;
 }

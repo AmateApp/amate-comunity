@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { diagnostic, utf8Bytes, type AppLimits } from '@amate/editor/application';
+import { diagnostic, sharedChange, utf8Bytes, type AppLimits } from '@amate/editor/application';
 
 const id = z.int().positive();
 const message = z.discriminatedUnion('type', [
@@ -8,6 +8,8 @@ const message = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('escape') }),
   z.strictObject({ type: z.literal('diagnostic'), text: diagnostic }),
   z.strictObject({ type: z.literal('height'), value: z.int().min(120).max(900) }),
+  z.strictObject({ type: z.literal('read-shared'), id }),
+  z.strictObject({ type: z.literal('write-shared'), id, change: sharedChange }),
   z.strictObject({ type: z.literal('read-state'), id }),
   z.strictObject({ type: z.literal('write-state'), id, value: z.string().max(32768) }),
 ]);
@@ -21,9 +23,10 @@ export function bridgeReader(limits: AppLimits) {
     if (++count > limits.messagesPerSecond || typeof data !== 'string' || data.length > limits.messageBytes ||
         utf8Bytes(data) > limits.messageBytes) throw new Error('La aplicación superó los límites del canal.');
     const value = message.parse(JSON.parse(data));
-    if (value.type === 'write-state') {
-      if (utf8Bytes(value.value) > limits.stateBytes) throw new Error('El estado personal supera el límite.');
-      JSON.parse(value.value);
+    if (value.type === 'write-state' || value.type === 'write-shared') {
+      const json = value.type === 'write-shared' ? value.change.value : value.value;
+      if (utf8Bytes(json) > limits.stateBytes) throw new Error('El estado supera el límite.');
+      JSON.parse(json);
     }
     return value;
   };

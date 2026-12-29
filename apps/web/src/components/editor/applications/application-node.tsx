@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
-import { Check, CircleAlert, LayoutGrid, MessageCircle, Pencil } from 'lucide-react';
+import { Check, CircleAlert, LayoutGrid, MessageCircle, Pencil, Users } from 'lucide-react';
 import { DocumentApplication, decodeAppRef } from '@amate/editor';
 import type { AppDescription, AppRef, AppSnapshot } from '@amate/editor/application';
 import type { ApplicationRuntime } from '@/lib/applications/config';
-import { useT } from '@/i18n/client';
+import { request } from '../../workspace/types';
+import { clientLocale, useT } from '@/i18n/client';
 import { Button } from '../../ui/button';
 import { AmateAgentMotion } from '../../brand-motion';
 import { appCall, applicationPlayer } from './instance';
@@ -18,7 +19,7 @@ import type { Admission } from './slots';
 import './application.css';
 
 type Description = AppDescription & { runtime: ApplicationRuntime | null };
-type Run = { phase: Admission | 'idle' | 'stopped' | 'compiled' | 'capacity' | 'ready' | 'opened' | 'failed'; source?: string; message?: string; diagnostic?: 'compile' | 'preview'; previous?: boolean };
+type Run = { phase: Admission | 'idle' | 'invited' | 'stopped' | 'compiled' | 'capacity' | 'ready' | 'opened' | 'failed'; source?: string; message?: string; diagnostic?: 'compile' | 'preview'; previous?: boolean };
 const idle: Run = { phase: 'idle' };
 
 function ApplicationNode({ editor, node, extension }: NodeViewProps) {
@@ -50,6 +51,7 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
   const stoppedApplication = useRef<string | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const player = useRef<ReturnType<typeof applicationPlayer> | null>(null);
+  const joinedVersion = useRef<string | null>(null);
   const playingConsent = useRef(false);
   const tracking = useRef(intent), report = preview?.report;
   useLayoutEffect(() => { tracking.current = intent; }, [intent]);
@@ -60,6 +62,7 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
   useLayoutEffect(() => {
     const instance = applicationPlayer(container.current!);
     player.current = instance;
+    joinedVersion.current = null;
     changeRun(!editing && applicationId && stoppedApplication.current === applicationId ? { phase: 'stopped' } : idle);
     setTab('preview'); setError('');
     return () => { instance.stop(); player.current = null; };
@@ -68,6 +71,12 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
     const draftId = draft ? current.draftId : undefined;
     const source = draftId ?? versionId ?? applicationId;
     if (!applicationId || !source || !current.runtime || current.versionId !== versionId || (draft && !draftId)) return;
+    if (joinedVersion.current !== versionId) joinedVersion.current = null;
+    if (!draft && current.canCollaborate && !joinedVersion.current) {
+      player.current?.stop();
+      changeRun({ phase: 'invited' });
+      return;
+    }
     if (!restart && runRef.current.source === source) {
       const currentPhase = runRef.current.phase;
       if (currentPhase === 'ready' || currentPhase === 'opened' || currentPhase === 'failed') phase(currentPhase);
@@ -77,6 +86,7 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
     setError('');
     let compileFailed = false;
     player.current?.open({ runtime: current.runtime, documentId, applicationId, versionId, draftId,
+      collaborative: !draft && current.canCollaborate,
       title: (draft && current.draftTitle) || reference.title, height: reference.height, consent: !draft && current.consent }, {
       scheduled(status) {
         changeRun({ phase: status, source });
@@ -111,7 +121,7 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
       if (signal?.aborted || sequence !== describeSequence.current) return;
       const status = (cause as { status?: number }).status;
       if (status === 404 || status === 403 || status === 401) {
-        player.current?.stop(); changeRun(idle); setInfo(undefined); setCode(undefined);
+        joinedVersion.current = null; player.current?.stop(); changeRun(idle); setInfo(undefined); setCode(undefined);
         setMissing(status === 404); phase('unavailable');
       }
       setError((cause as Error).message);
@@ -185,7 +195,8 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
     }
     openChat(t('Revisa los diagnósticos de esta aplicación y corrige el error.'), true);
   });
-  const active = run.phase !== 'idle' && run.phase !== 'stopped' && (run.phase !== 'failed' || run.previous);
+  const collaborative = info?.versionId === versionId && info.canCollaborate;
+  const active = run.phase !== 'invited' && run.phase !== 'idle' && run.phase !== 'stopped' && (run.phase !== 'failed' || run.previous);
   const preparing = run.phase === 'loading' || run.phase === 'compiled';
   const empty = !applicationId || missing;
   const generating = editing && preview?.generating;
@@ -196,7 +207,14 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
     if (!editing) stoppedApplication.current = null;
     play(next, editing, true);
   });
+  const join = () => {
+    if (!info || info.versionId !== versionId || !info.canCollaborate || editing) return;
+    joinedVersion.current = versionId;
+    stoppedApplication.current = null;
+    play(info, false, true);
+  };
   const stop = () => {
+    joinedVersion.current = null;
     describeSequence.current++;
     if (!editing) stoppedApplication.current = applicationId;
     player.current?.stop(); changeRun({ phase: 'stopped' }); phase('stopped');
@@ -207,7 +225,12 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
   if (info && !info.runtime) {
     standby = <p role="status">{t('La ejecución de aplicaciones no está configurada.')}</p>;
   } else if ((editing ? draftId : applicationId) && info?.runtime) {
-    if (run.phase === 'failed' || run.phase === 'stopped' || intent?.paused) {
+    if (!editing && collaborative && (run.phase === 'invited' || run.phase === 'stopped')) {
+      standby = <div className="application-join">
+        <p>{t('Al participar, la aplicación puede compartir tus aportaciones con otras personas que tengan acceso a esta página. No introduzcas contraseñas ni PIN.')}</p>
+        <Button size="sm" disabled={busy} onClick={join}>{t('Participar')}</Button>
+      </div>;
+    } else if (run.phase === 'failed' || run.phase === 'stopped' || intent?.paused) {
       standby = <Button size="sm" variant="outline" disabled={busy} onClick={open}>{t(run.phase === 'failed' ? 'Reintentar' : 'Reanudar aplicación')}</Button>;
     }
   } else if (!empty || !editable || !ambar || editing) {
@@ -216,8 +239,14 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
   const status = generating ? empty ? 'Creando aplicación…' : 'Actualizando…' : preparing ? 'Preparando vista previa…' :
     editing && run.phase === 'ready' ? 'Lista para probar.' : '';
   return <ApplicationSurface label={t('Aplicación de Amate')} inline={inline} expandable={!empty} onEscape={editing ? close : undefined}>{(expand, collapse) => <>
-    {empty && !editing && editable && ambar ? <ApplicationEmpty create={prompt => edit(prompt, true)}/> : <>
-      <header className="application-header"><LayoutGrid size={17} aria-hidden="true"/><strong>{title}</strong>
+    {empty && !editing && editable && ambar ? <ApplicationEmpty create={prompt => edit(prompt, true)} busy={busy}
+      insert={pattern => void perform(async () => {
+        const { applicationPattern } = await import('@/lib/applications/patterns');
+        const { revision } = await request<{ revision: string }>('/api/documents/' + encodeURIComponent(documentId), { cache: 'no-store' });
+        await appCall(documentId, { action: 'create', targetBlockId: blockId, source: applicationPattern(pattern, clientLocale()),
+          expectedRevision: revision, operationId: crypto.randomUUID() });
+      })}/> : <>
+      <header className="application-header">{collaborative ? <Users size={17} aria-label={t('Aplicación colaborativa')}/> : <LayoutGrid size={17} aria-hidden="true"/>}<strong>{title}</strong>
         <span className="application-spacer"/>
         {!editing && editable && !empty && <Button size="sm" variant="ghost" data-app-edit onClick={() => { collapse(); edit(); }}><Pencil size={14}/>{t('Editar')}</Button>}
         {expand}
@@ -242,6 +271,7 @@ function ApplicationPanel({ documentId, blockId, reference, editable, ambar }: {
         {ambar && <button type="button" className="application-chat-toggle" onClick={() => { collapse(); openChat(); }}><MessageCircle size={15}/>{t('Ambar')}</button>}
       </div>}
     </>}
+    {editing && collaborative && <p className="application-inline-status">{t('La vista previa está aislada. Cierra la edición y pulsa Participar para conectarte con otras personas.')}</p>}
     {run.phase === 'capacity' && <div className="application-capacity">
       <p role="status">{t('Todos los cupos están en uso. Puedes detener otra aplicación o reemplazar esta vista previa.')}</p>
       <Button size="sm" variant="outline" onClick={() => player.current?.replacePreview()}>{t('Reemplazar vista previa')}</Button>

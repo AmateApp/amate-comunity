@@ -226,6 +226,7 @@ export function CollaborativeEditor({ documentId, canEdit, canInspect, onRevisio
           onSynced: ({ state }) => {
             if (disposed || terminalError || !state) return;
             synchronized = true;
+            window.dispatchEvent(new CustomEvent('amate-application-sync', { detail: { documentId } }));
             invalidateHighlights(documentId);
             clearDeadline();
             setConnectionState(navigator.onLine ? 'online' : 'offline');
@@ -238,7 +239,10 @@ export function CollaborativeEditor({ documentId, canEdit, canInspect, onRevisio
           onStateless: ({ payload }) => {
             if (disposed || terminalError) return;
             try {
-              const message = JSON.parse(payload) as { type: string; code?: string; stateVector?: string; revision?: string; message?: string };
+              const message = JSON.parse(payload) as { type: string; versionId?: string; code?: string; stateVector?: string; revision?: string; message?: string };
+              if (message.type === 'application-state-changed' && typeof message.versionId === 'string') {
+                window.dispatchEvent(new CustomEvent('amate-application-sync', { detail: { documentId, versionId: message.versionId } }));
+              }
               if (message.type === 'highlights-changed') invalidateHighlights(documentId);
               if (message.type === 'durable' && latestRevision && latestRevision !== message.revision) invalidateHighlights(documentId, 650);
               if (message.type === "save-error") {

@@ -145,6 +145,7 @@ test('Ambar creates and revises an app in the editor, updates it live for a shar
           finish();
           await chat.getByRole('button', { name:/Medidor.*Abrir aplicación.*Lista para probar/ }).last().click();
           await expect(chat).toBeHidden();
+          await panel.scrollIntoViewIfNeeded();
           await sum.click(); await expect(frame.getByRole('button', { name:'Sumar 1' })).toBeVisible();
           await panel.getByRole('button', { name:'Ambar', exact:true }).click();
           await expect(draft).toBeVisible();
@@ -196,7 +197,7 @@ test('Ambar creates and revises an app in the editor, updates it live for a shar
     }
     const beforeConsent = await readerPanel.locator('iframe').elementHandle();
     await readerPanel.getByRole('button', { name:'Más opciones' }).click();
-    await reader.getByRole('menuitemcheckbox').click();
+    await reader.getByRole('menuitemcheckbox', { name:/Al desactivar se borran/ }).press('Enter');
     await expect.poll(async () => (await post<{ consent:boolean }>(reader.request, applications, { action:'describe', applicationId:saved!.applicationId })).consent).toBe(true);
     await expect.poll(() => beforeConsent!.evaluate(el => el.isConnected)).toBe(false);
     await readerFrame.getByRole('button', { name:'Sumar 0' }).click(); await readerFrame.getByRole('button', { name:'Guardar' }).click();
@@ -254,8 +255,15 @@ test('keeps failures and copied references local and renders the document app in
   const details = async () => (await (await page.request.get(origin() + path)).json()) as { revision: string; markdown: string };
   const markdown = (await details()).markdown;
   expect(markdown).toContain('amate-app'); expect(markdown).not.toContain('window.amate');
-  const publicResult = await page.request.patch(origin() + path + '/publication', { headers:{ Origin:origin() }, data:{ mode:'public' } });
-  expect(publicResult.ok()).toBe(true);
+  const publish = origin() + '/api/workspaces/' + space.id + '/publish';
+  const changeRelease = async (action: 'snapshot' | 'live' | 'hide') => {
+    const site = await (await page.request.get(publish)).json();
+    const { id, stamp } = site.items.find((item: { id: string }) => item.id === doc.id);
+    return page.request.patch(publish, { headers: { Origin: origin() },
+      data: { target: site.target.key, revision: site.revision, update: { action, id, review: [{ id, stamp }] } } });
+  };
+  const publicResult = await changeRelease('live');
+  expect(publicResult.ok(), await publicResult.text()).toBe(true);
   const guest = await browser.newContext({ locale: 'es-MX' });
   try {
     const publicPage = await guest.newPage();
@@ -297,9 +305,6 @@ test('keeps failures and copied references local and renders the document app in
     await publicPage.evaluate(() => window.dispatchEvent(new Event('focus')));
     await publicApp.getByRole('button', { name:'Reanudar aplicación' }).click();
     await expect(running.getByRole('button', { name:'Sumar 0' })).toBeVisible();
-    const changeRelease = (release: 'snapshot' | 'live') => page.request.patch(origin() + path + '/publication', {
-      headers:{ Origin:origin() }, data:{ release },
-    });
     expect((await changeRelease('snapshot')).ok()).toBe(true);
     const next = await post<AppReceipt>(page.request, apps, { ...target, action:'update', expectedDraft:app.draftId,
       operationId:randomUUID(), source:meter('Código nuevo') });
@@ -311,9 +316,17 @@ test('keeps failures and copied references local and renders the document app in
     await publicPage.reload();
     await expect(running.getByRole('heading')).toHaveText('Código nuevo');
     expect((await guest.request.get(publicUrl + '/apps/' + app.versionId)).status()).toBe(404);
-    const withdraw = await page.request.patch(origin() + path + '/publication', { headers:{ Origin:origin() }, data:{ mode:'private' } });
+    const group = await post<AppReceipt>(page.request, apps, { ...target, action: 'update', expectedDraft: next.draftId,
+      operationId: randomUUID(), source: applicationPattern('orbit', 'es') });
+    await publicPage.reload();
+    const publicGame = publicPage.frameLocator('iframe[title="Duelo de estrellas"]');
+    await expect(publicGame.getByText(/Abre el documento en Amate/)).toBeVisible();
+    const denied = await guest.request.post(origin() + apps, { headers: { Origin: origin() },
+      data: { action: 'read-shared', ...target, versionId: group.versionId } });
+    expect(denied.status()).toBe(401);
+    const withdraw = await changeRelease('hide');
     expect(withdraw.ok()).toBe(true);
-    expect((await guest.request.get(publicUrl + '/apps/' + next.versionId)).status()).toBe(404);
+    expect((await guest.request.get(publicUrl + '/apps/' + group.versionId)).status()).toBe(404);
     const privateSource = await guest.request.post(origin() + apps, { headers:{ Origin:origin() }, data:{ action:'draft', ...target } });
     expect(privateSource.status()).toBe(401);
   } finally { await guest.close(); }
@@ -595,7 +608,9 @@ touchTest('the three catalog patterns work at mobile width and follow the host a
   await expect(calc.getByRole('slider', { name:'Paying users' })).toHaveAttribute('aria-valuenow', '251');
   await page.emulateMedia({ reducedMotion:'no-preference' });
   await expect(calc.locator('html')).toHaveAttribute('data-reduced-motion','false');
-  await calc.getByRole('button', { name:'Reset' }).tap();
+  const reset = calc.getByRole('button', { name:'Reset' });
+  await reset.scrollIntoViewIfNeeded();
+  await reset.tap();
   await expect(calc.getByRole('slider', { name:'Paying users' })).toHaveAttribute('aria-valuenow', '250');
   await page.evaluate(() => { document.documentElement.lang = 'es'; });
   await panels.nth(1).scrollIntoViewIfNeeded();
@@ -664,4 +679,80 @@ test('waits for rendered output and ignores a late source response after a newer
   await frame.getByRole('button', { name:'Sumar 0' }).click();
   await expect(frame.getByRole('button', { name:'Sumar 1' })).toBeVisible();
   await expect(panel.locator('iframe')).toHaveCount(1);
+});
+
+test('two members play alternating turns and run a private live poll in the same document', async ({ page, browser }) => {
+  test.setTimeout(100000);
+  await registerTestAccount(page.request, account('Facilitadora'));
+  const space = await post<{ id: string }>(page.request, '/api/workspaces', { name: 'Actividades' });
+  const doc = await post<{ id: string }>(page.request, '/api/documents', { workspaceId: space.id, title: 'Taller', markdown: 'Primera ronda' });
+  const path = origin() + '/app?workspace=' + space.id + '&document=' + doc.id;
+  const guest = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 } });
+  try {
+    await registerTestAccount(guest.request, account('Participante'));
+    await joinTestWorkspace(page.request, guest.request, space.id);
+    await page.goto(path);
+    await expect(page.locator('.save-status')).toHaveText('Guardado');
+    const content = page.getByLabel('Contenido del documento', { exact: true });
+    await content.getByText('Primera ronda').click();
+    await content.press('ControlOrMeta+End');
+    await content.press('Enter');
+    await page.keyboard.type('/aplic');
+    await page.getByRole('option', { name: 'Aplicación de a·mate' }).click();
+    const host = page.locator('.amate-application').first();
+    await expect(page.locator('.save-status')).toHaveText('Guardado');
+    await host.getByRole('button', { name: 'Duelo de estrellas' }).click();
+    const join = (panel: Locator) => panel.getByRole('button', { name: 'Participar', exact: true });
+    await expect(join(host)).toBeVisible();
+    await expect(host.locator('iframe')).toHaveCount(0);
+    await join(host).click();
+    const frame = (panel: Locator) => panel.frameLocator('iframe:not([data-preparing])');
+    const first = frame(host);
+    await first.getByRole('button', { name: 'Ocupar lugar' }).click();
+    await expect(first.getByText('Tu equipo · Sol')).toBeVisible();
+    const other = await guest.newPage();
+    await other.goto(path);
+    const visitor = other.locator('.amate-application').first();
+    await join(visitor).click();
+    const second = frame(visitor);
+    await second.getByRole('button', { name: 'Ocupar lugar' }).click();
+    await expect(first.getByText('Tu turno')).toBeVisible();
+    await expect(second.getByRole('button', { name: 'Recoger 2' })).toBeDisabled();
+    await first.getByRole('button', { name: 'Recoger 3' }).click();
+    await expect(second.getByText('Tu turno')).toBeVisible();
+    await second.getByRole('button', { name: 'Recoger 2' }).click();
+    await expect(first.getByText('10', { exact: true })).toBeVisible();
+    await other.reload();
+    await join(visitor).click();
+    await expect(second.getByText('10', { exact: true })).toBeVisible();
+    await expect(second.getByText('Tu equipo · Luna')).toBeVisible();
+    expect(await second.locator('html').evaluate(root => root.scrollWidth <= root.clientWidth)).toBe(true);
+    const endpoint = '/api/documents/' + doc.id;
+    const { revision } = await (await page.request.get(origin() + endpoint)).json();
+    await post(page.request, endpoint + '/applications', { action: 'create', expectedRevision: revision, operationId: randomUUID(), source: applicationPattern('poll', 'es') });
+    const projection = page.locator('.amate-application').nth(1), ballot = other.locator('.amate-application').nth(1);
+    await page.bringToFront();
+    await join(projection).scrollIntoViewIfNeeded();
+    await join(projection).click();
+    await expect(frame(projection).getByText('0', { exact: true }).first()).toBeVisible();
+    await other.bringToFront();
+    await join(ballot).click();
+    await expect(frame(ballot).getByText('Esperando tu respuesta')).toBeVisible();
+    await ballot.scrollIntoViewIfNeeded();
+    await frame(ballot).getByRole('button', { name: 'Otro ejemplo' }).click();
+    await expect(frame(ballot).getByText('Respuesta registrada')).toBeVisible();
+    await expect(frame(ballot).getByRole('button', { name: 'Nueva ronda' })).toHaveCount(0);
+    await expect(frame(projection).getByLabel('Resultados en vivo').getByText('1', { exact: true })).toHaveCount(2);
+    await page.bringToFront();
+    await projection.scrollIntoViewIfNeeded();
+    await frame(projection).getByRole('button', { name: 'Nueva ronda' }).click();
+    await expect(frame(ballot).getByText('Ronda 2')).toBeVisible();
+    await expect(frame(ballot).getByRole('button', { name: 'Otro ejemplo' })).toBeEnabled();
+    await expect(first.getByText('10', { exact: true })).toBeVisible();
+    await host.scrollIntoViewIfNeeded();
+    await host.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    await page.getByRole('menuitem', { name: 'Detener aplicación', exact: true }).press('Enter');
+    await expect(join(host)).toBeVisible();
+    await expect(host.locator('iframe')).toHaveCount(0);
+  } finally { await guest.close(); }
 });

@@ -48,10 +48,13 @@ export async function acceptTestInvitation(request: APIRequestContext, email: st
 
 export async function joinTestWorkspace(owner: APIRequestContext, recipient: APIRequestContext, workspaceId: string) {
   const headers = { Origin: origin };
-  const issued = await owner.post(origin + '/api/workspaces/' + workspaceId + '/invite-link', { headers, data: {} });
+  const issued = await owner.post(origin + '/api/workspaces/' + workspaceId + '/pair', { headers, data: {} });
   expect(issued.ok(), await issued.text()).toBeTruthy();
-  const { url } = await issued.json();
-  const joined = await recipient.post(origin + '/api/join/' + new URL(url).pathname.slice(3), { headers, data: {} });
+  const { url, pin } = await issued.json();
+  const session = await recipient.get(origin + '/api/auth/get-session');
+  expect(session.ok()).toBeTruthy();
+  const { user } = await session.json();
+  const joined = await recipient.post(origin + '/api/account/pair', { headers, data: { userId: user.id, token: new URL(url).hash.slice(1), pin } });
   expect(joined.ok(), await joined.text()).toBeTruthy();
 }
 

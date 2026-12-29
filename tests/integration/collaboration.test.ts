@@ -9,7 +9,7 @@ import * as Y from 'yjs';
 import { closeDb, getDb, getPool, pruneDocumentSnapshots, type HighlightReceipt } from '../../packages/db/src';
 import { createDocument, DOCUMENT_FIELD, EDITOR_PROTOCOL_VERSION, isDurable, readDocument, type DocumentView } from '../../packages/editor/src';
 import { createCollaborationServer } from '../../apps/collab/src';
-import { APP_ENGINE, APP_UI_CATALOG, type AppReceipt, type AppSnapshot, type AppSource } from '../../packages/editor/src/application';
+import { APP_ENGINE, APP_UI_CATALOG, type SharedSnapshot, type AppReceipt, type AppSnapshot, type AppSource } from '../../packages/editor/src/application';
 import { listHighlights, writeHighlight } from '../../apps/web/src/lib/highlights';
 import { knowledge } from '../../apps/web/src/lib/knowledge';
 import { confirmTemporal } from '../../apps/web/src/lib/temporal/commands';
@@ -436,6 +436,9 @@ describe('real PostgreSQL + Hocuspocus collaboration', () => {
       await until(() => revision() === app.revision, 'bloque persistido y visible');
       expect(readDocument(editor.document).markdown).not.toContain(source.files[0].content);
       const target = { applicationId: app.applicationId };
+      const example = await run<AppSource>('read_application_pattern', { pattern: 'poll', language: 'es' });
+      expect(example.capabilities).toEqual(['shared-state']);
+      expect(example.files[0].content).toContain('window.amate.shared');
       const original = await run<AppSnapshot>('read_application_draft', { id, ...target, forEdit:true });
       expect(app.versionId).toEqual(expect.any(String));
       expect(original).toMatchObject({ source, draftId:app.draftId, blockId:app.blockId, versionId:app.versionId });
@@ -450,6 +453,7 @@ describe('real PostgreSQL + Hocuspocus collaboration', () => {
       expect(published).toMatchObject({ source, version:{ id:app.versionId, number:1 } });
       expect(published).not.toHaveProperty('draftId');
       await expect(api(guest, { action:'read-state', ...version })).rejects.toMatchObject({ status: 403 });
+      await expect(api(guest, { action:'read-shared', ...version })).rejects.toMatchObject({ status: 403 });
       for (const who of [admin,guest]) await api(who, { action:'consent', ...version, enabled:true });
       await api(guest, { action:'write-state', ...version, value:'"solo invitado"' });
       await expect(api(guest, { action:'write-state', ...version, value:JSON.stringify('á'.repeat(8192)) })).rejects.toMatchObject({ status:413 });
@@ -502,6 +506,123 @@ describe('real PostgreSQL + Hocuspocus collaboration', () => {
       await db.query('DELETE FROM operations WHERE document_id=$1 AND user_id=$2', [id,guest]);
       await db.query('DELETE FROM "user" WHERE id=$1',[guest]);
       if (previousUrl === undefined) delete process.env.COLLABORATION_HTTP_URL; else process.env.COLLABORATION_HTTP_URL = previousUrl;
+    }
+  });
+
+  it('shares versioned app data without page edits, cross-participant reads or lost writes', async () => {
+    const id = await createFixtureDocument(), previous = process.env.COLLABORATION_HTTP_URL;
+    process.env.COLLABORATION_HTTP_URL = httpUrl;
+    const observer = await connect(id, 'viewer');
+    const events: unknown[] = [];
+    observer.provider.on('stateless', ({ payload }: { payload: string }) => {
+      const event = JSON.parse(payload);
+      if (event.type === 'application-state-changed') events.push(event);
+    });
+    const source: AppSource = { format: 1, entry: 'App.tsx', title: 'Survey', dependencies: APP_ENGINE.catalog,
+      capabilities: ['shared-state'], files: [{ path: 'App.tsx', content: 'export default () => <b>Survey</b>' }] };
+    const { admin, editor, reader, viewer } = users;
+    const api = <T>(userId: string, input: unknown) => service.application<T>({ userId }, id, input);
+    try {
+      const app = await api<AppReceipt>(admin, { action: 'create', source, expectedRevision: readDocument(observer.document).revision, operationId: randomUUID() });
+      const target = { applicationId: app.applicationId, versionId: app.versionId };
+      const read = (who: string) => api<SharedSnapshot>(who, { ...target, action: 'read-shared' });
+      const write = (who: string, scope: string, value: unknown, options = {}) => api<{ applied: boolean }>(who, {
+        ...target, action: 'write-shared', change: { scope, value: JSON.stringify(value), expectedRevision: 0, ...options },
+      });
+      expect(await api(viewer, { action: 'describe', applicationId: app.applicationId })).toMatchObject({ canPersist: false, canCollaborate: true });
+      await expect(api(viewer, { ...target, action: 'read-state' })).rejects.toMatchObject({ status: 403 });
+      const a = await read(viewer), b = await read(reader);
+      expect(a).toMatchObject({ canManage: false, shared: { revision: 0, value: null }, entries: {} });
+      expect(a.me).not.toBe(viewer);
+      expect(a.me).not.toBe(b.me);
+      expect((await read(viewer)).me).toBe(a.me);
+      expect((await read(editor)).canManage).toBe(true);
+      await expect(write(viewer, 'managed', 'bad')).rejects.toMatchObject({ status: 403 });
+      await expect(write(reader, 'delivery', 'bad', { recipient: a.me })).rejects.toMatchObject({ status: 403 });
+      await expect(write(viewer, 'entry', 'bad', { recipient: b.me })).rejects.toThrow();
+      await expect(write(viewer, 'entry', 'á'.repeat(512))).rejects.toMatchObject({ status: 413 });
+      await expect(write(viewer, 'shared', 0, { value: '{' })).rejects.toMatchObject({ status: 400 });
+      await expect(write(editor, 'delivery', 'bad', { recipient: randomUUID() })).rejects.toMatchObject({ status: 404 });
+      await expect(service.application({ userId: admin, agentClientId: 'agent' }, id, { ...target, action: 'read-shared' })).rejects.toThrow();
+      const race = await Promise.all([write(viewer, 'shared', 'A'), write(reader, 'shared', 'B')]);
+      expect(race.filter(result => result.applied)).toHaveLength(1);
+      expect((await read(admin)).shared).toEqual({ revision: 1, value: race[0].applied ? 'A' : 'B' });
+      await until(() => events.length > 0, 'app invalidation');
+      expect(events).toEqual([{ type: 'application-state-changed', versionId: app.versionId }]);
+      expect(await write(editor, 'managed', { round: 1 })).toEqual({ applied: true });
+      expect(await write(reader, 'submission', 'late', { managedRevision: 0 })).toEqual({ applied: false });
+      await Promise.all([write(reader, 'entry', 'B'), write(viewer, 'entry', 'A'),
+        write(viewer, 'submission', 'private A', { managedRevision: 1 }), write(reader, 'submission', 'private B')]);
+      await write(admin, 'delivery', 'reply A', { recipient: a.me });
+      const result = await read(reader);
+      expect(result.entries).toMatchObject({ [a.me]: { value: 'A' }, [b.me]: { value: 'B' } });
+      expect(result.submissions).toEqual({ [b.me]: { revision: 1, value: 'private B' } });
+      expect(result.deliveries).toEqual({});
+      expect((await read(viewer)).deliveries).toEqual({ [a.me]: { revision: 1, value: 'reply A' } });
+      expect(Object.keys((await read(editor)).submissions).sort()).toEqual([a.me, b.me].sort());
+      // The viewer gets one shared change, one managed change, both public entries,
+      // their own submission and their delivery. No invalidation for the other submission.
+      await until(() => events.length >= 6, 'participant updates');
+      expect(events).toEqual(Array(6).fill({ type: 'application-state-changed', versionId: app.versionId }));
+      const originalLimits = process.env.AMATE_APP_LIMITS;
+      try {
+        process.env.AMATE_APP_LIMITS = JSON.stringify({ messageBytes: 1024 });
+        await expect(write(admin, 'shared', 'x'.repeat(900), { expectedRevision: 1 })).rejects.toMatchObject({ status: 413 });
+      } finally {
+        if (originalLimits === undefined) delete process.env.AMATE_APP_LIMITS; else process.env.AMATE_APP_LIMITS = originalLimits;
+      }
+      expect((await read(admin)).shared.revision).toBe(1);
+      const pool = getPool();
+      await pool.query('DELETE FROM workspace_members WHERE workspace_id=$1 AND user_id=$2', [workspaceId, reader]);
+      try {
+        await expect(read(reader)).rejects.toMatchObject({ status: 404 });
+        await expect(write(reader, 'shared', 'revoked', { expectedRevision: 1 })).rejects.toMatchObject({ status: 404 });
+      } finally {
+        await pool.query("INSERT INTO workspace_members(workspace_id,user_id,role) VALUES ($1,$2,'reader')", [workspaceId, reader]);
+      }
+      expect((await service.readDocument({ userId: admin }, id)).revision).toBe(app.revision);
+      const next = await api<AppReceipt>(admin, { action: 'update', applicationId: app.applicationId, source,
+        expectedDraft: app.draftId, operationId: randomUUID() });
+      await expect(read(admin)).rejects.toMatchObject({ status: 404 });
+      await expect(write(viewer, 'entry', 'stale')).rejects.toMatchObject({ status: 404 });
+      const empty = await api<SharedSnapshot>(reader, { ...target, action: 'read-shared', versionId: next.versionId });
+      expect(empty.me).not.toBe(b.me);
+      expect(empty.entries).toEqual({});
+      expect(empty.shared.revision).toBe(0);
+    } finally {
+      observer.close();
+      if (previous === undefined) delete process.env.COLLABORATION_HTTP_URL; else process.env.COLLABORATION_HTTP_URL = previous;
+    }
+  });
+
+  it('accepts a burst of independent responses and limits each reader to their own submission', async () => {
+    const id = await createFixtureDocument(), previous = process.env.COLLABORATION_HTTP_URL;
+    process.env.COLLABORATION_HTTP_URL = httpUrl;
+    const members = Array.from({ length: 30 }, () => randomUUID());
+    const pool = getPool();
+    try {
+      await pool.query(`INSERT INTO "user" (id, name, email) SELECT uid, 'Reader', uid || '@example.invalid' FROM unnest($1::text[]) uid`, [members]);
+      await pool.query(`INSERT INTO workspace_members (workspace_id, user_id, role) SELECT $1, uid, 'viewer' FROM unnest($2::text[]) uid`, [workspaceId, members]);
+      const owner = { userId: users.admin };
+      const { revision } = await service.readDocument(owner, id);
+      const { applicationId, versionId } = await service.application<AppReceipt>(owner, id, {
+        action: 'create', operationId: randomUUID(), expectedRevision: revision,
+        source: { format: 1, title: 'Check-in', entry: 'App.tsx', dependencies: APP_ENGINE.catalog,
+          capabilities: ['shared-state'], files: [{ path: 'App.tsx', content: 'export default () => <div />' }] },
+      });
+      const target = { applicationId, versionId };
+      const replies = await Promise.all(members.map((userId, index) => service.application({ userId }, id, {
+        ...target, action: 'write-shared', change: { scope: 'submission', expectedRevision: 0, managedRevision: 0, value: String(index) },
+      })));
+      expect(replies).toEqual(members.map(() => ({ applied: true })));
+      const read = (userId: string) => service.application<SharedSnapshot>({ userId }, id, { ...target, action: 'read-shared' });
+      const all = await read(users.admin), mine = await read(members[0]);
+      expect(Object.keys(all.submissions)).toHaveLength(members.length);
+      expect(mine.submissions).toEqual({ [mine.me]: { value: 0, revision: 1 } });
+      expect(all.submissions[mine.me]).toEqual(mine.submissions[mine.me]);
+    } finally {
+      if (previous === undefined) delete process.env.COLLABORATION_HTTP_URL; else process.env.COLLABORATION_HTTP_URL = previous;
+      await pool.query('DELETE FROM "user" WHERE id=ANY($1::text[])', [members]);
     }
   });
 

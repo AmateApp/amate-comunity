@@ -715,6 +715,19 @@ export const applicationPersonalState = pgTable('application_personal_state', {
   value: text('value'),
 }, t => [primaryKey({ columns: [t.versionId, t.userId] })]);
 
+// Collaborative mini apps have a fresh namespace on every source version. Only the
+// random participant ID crosses the sandbox boundary, never the account ID.
+export const applicationSharedState = pgTable('application_shared_state', {
+  versionId: text('version_id').primaryKey().references(() => applicationVersions.id, { onDelete: 'cascade' }),
+  shared: text('shared'), managed: text('managed'),
+});
+export const applicationParticipants = pgTable('application_participants', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  versionId: text('version_id').notNull().references(() => applicationVersions.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  entry: text('entry'), submission: text('submission'), delivery: text('delivery'),
+}, t => [uniqueIndex('application_participant_identity').on(t.versionId, t.userId)]);
+
 // Confirmed decisions belong to a page, independently of its Yjs snapshots.
 export const temporalTopics = pgTable('document_temporal_topics', {
   id: uuid('id').primaryKey(),

@@ -1,8 +1,10 @@
 import { APP_UI_CATALOG, type AppSource } from '@amate/editor/application';
+import { collaborativePatterns } from './collaborative-patterns';
 import { format } from '../../i18n/messages';
 import type { Locale } from '../../i18n/locale';
 
 const patterns = {
+  ...collaborativePatterns,
   calculator: {
     title: 'Simulador de ingresos',
     labels: { title: 'Tu escenario mensual', intro: 'Ajusta los valores y compara el resultado.', group: 'Supuestos',
@@ -97,11 +99,11 @@ export default function App() {
   },
 } as const;
 
-export const applicationPatterns = ['calculator', 'form', 'comparator'] as const;
+export const applicationPatterns = ['calculator', 'form', 'comparator', 'poll', 'orbit'] as const;
 export function applicationPattern(pattern: typeof applicationPatterns[number], locale: Locale): AppSource {
   const { title, labels, code } = patterns[pattern];
   const translations = Object.fromEntries((['es', 'en'] as const).map(language => [language,
     Object.fromEntries(Object.entries(labels).map(([key, value]) => [key, format(language, value)]))]));
-  return { format: 1, title: format(locale, title), entry: 'App.tsx', dependencies: APP_UI_CATALOG, capabilities: [],
+  return { format: 1, title: format(locale, title), entry: 'App.tsx', dependencies: APP_UI_CATALOG, capabilities: Object.hasOwn(collaborativePatterns, pattern) ? ['shared-state'] : [],
     files: [{ path: 'App.tsx', content: code + '\n\nconst labels = ' + JSON.stringify(translations, null, 2) + ';\n' }] };
 }

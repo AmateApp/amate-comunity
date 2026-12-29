@@ -345,6 +345,16 @@ export function createCollaborationServer(options: {
           closeIncompatibleEditors(document, next);
           Y.applyUpdate(document, update, { source: 'local', context: identity });
           document.broadcastStateless(durable(document));
+        }, (versionId, privateUserId) => {
+          requireOwner();
+          // Never broadcast values. Private responses need only wake the participant
+          // and editors. Each recipient reauthorizes its own read after commit.
+          const message = JSON.stringify({ type: 'application-state-changed', versionId });
+          if (!privateUserId) return document.broadcastStateless(message);
+          for (const connection of document.connections.keys()) {
+            const peer = connection.context as Identity;
+            if (peer.userId === privateUserId || hasRole(peer.role, 'editor')) connection.sendStateless(message);
+          }
         });
         if (action === 'read' || action === 'read-database' || action === 'database-source') {
           const renderOnly = action === 'database-source' && identity.databaseDisplay && !identity.agentClientId;

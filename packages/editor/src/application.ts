@@ -38,7 +38,8 @@ export const appSourceSchema = z.strictObject({
   files: z.array(z.strictObject({ path, content: z.string().max(65536) })).min(1).max(24),
   dependencies: z.strictObject({ react: z.literal(APP_ENGINE.catalog.react), 'react-dom': z.literal(APP_ENGINE.catalog['react-dom']),
     '@amate/shadcn-ui': z.literal(APP_UI_VERSION).optional() }),
-  capabilities: z.array(z.literal('personal-state')).max(1),
+  capabilities: z.array(z.enum(['personal-state', 'shared-state'])).max(2)
+    .refine(values => new Set(values).size === values.length),
 }).superRefine((source, ctx) => {
   const paths = new Set(source.files.map(file => file.path));
   if (paths.size !== source.files.length || !paths.has(source.entry))
@@ -82,6 +83,22 @@ export type ApplicationSelection = z.infer<typeof applicationSelection>;
 const app = z.strictObject({ applicationId: id });
 const version = app.extend({ versionId: id });
 export const diagnostic = z.string().min(1).max(600);
+// The host supplies the document and version. The service derives the participant and role.
+export const sharedChange = z.strictObject({
+  scope: z.enum(['shared', 'managed', 'entry', 'submission', 'delivery']),
+  expectedRevision: z.int().nonnegative(),
+  managedRevision: z.int().nonnegative().optional(),
+  recipient: id.optional(),
+  value: z.string().max(32768),
+}).refine(change => (change.scope === 'delivery') === !!change.recipient);
+export type SharedCell = { revision: number; value: unknown };
+export type SharedSnapshot = {
+  me: string; canManage: boolean;
+  shared: SharedCell; managed: SharedCell;
+  entries: Record<string, SharedCell>;
+  submissions: Record<string, SharedCell>;
+  deliveries: Record<string, SharedCell>;
+};
 export const appRequest = z.discriminatedUnion('action', [
   createAppInput.extend({ action: z.literal('create') }),
   updateAppInput.extend({ action: z.literal('update') }),
@@ -93,6 +110,8 @@ export const appRequest = z.discriminatedUnion('action', [
   app.extend({ action: z.literal('diagnostics') }),
   app.extend({ action: z.literal('report'), draftId: id, phase: z.enum(['compile','preview']).default('compile'), messages: z.array(diagnostic).max(5) }),
   version.extend({ action: z.literal('consent'), enabled: z.boolean() }),
+  version.extend({ action: z.literal('read-shared') }),
+  version.extend({ action: z.literal('write-shared'), change: sharedChange }),
   version.extend({ action: z.literal('read-state') }),
   version.extend({ action: z.literal('write-state'), value: z.string().max(32768) }),
 ]);
@@ -101,4 +120,4 @@ export type AppReceipt = { applicationId: string; blockId: string; draftId: stri
 export type ApplicationSourceSnapshot = { applicationId: string; source: AppSource; hash: string; createdBy: string | null; createdAt: string };
 export type AppSnapshot = ApplicationSourceSnapshot & { draftId: string; blockId: string; versionId: string | null };
 export type PublishedApplication = ApplicationSourceSnapshot & { version: { id: string; number: number; publishedBy: string | null; publishedAt: string } };
-export type AppDescription = { revision: string; versionId: string | null; number: number | null; draftId?: string; draftTitle?: string; canPersist: boolean; consent: boolean };
+export type AppDescription = { revision: string; versionId: string | null; number: number | null; draftId?: string; draftTitle?: string; canPersist: boolean; canCollaborate: boolean; consent: boolean };
