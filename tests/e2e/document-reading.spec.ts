@@ -165,9 +165,20 @@ test('live and public readers navigate headings and copy only visible page conte
       await reader.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
       await reader.bringToFront();
       const outline = reader.getByRole('navigation', { name: 'En esta página' });
+      const minimap = reader.getByRole('slider', { name: 'Posición en el documento' });
+      await expect(minimap).toBeVisible();
+      await expect(outline).toBeHidden();
+      await reader.getByRole('button', { name: 'Mostrar secciones' }).click();
       const headings = ['Solicitud', 'Ejemplo', 'Respuesta', 'Ejemplo'];
       await expect(outline.getByRole('button')).toHaveText(reader === page ? [...headings, 'Tareas', 'Comentarios'] : headings);
       await expect(outline.getByRole('button').first()).toHaveAttribute('aria-current', 'location');
+      await expect(minimap).toBeHidden();
+      await reader.getByRole('button', { name: 'Ocultar secciones' }).click();
+      await expect(outline).toBeHidden();
+      await expect(minimap).toBeVisible();
+      await reader.getByRole('button', { name: 'Mostrar secciones' }).press('Enter');
+      await expect(outline).toBeVisible();
+      await expect(minimap).toBeHidden();
       const copyCode = reader.getByRole('button', { name: 'Copiar código' });
       await expect(copyCode).toHaveCount(1);
       await copyCode.click();
@@ -234,6 +245,7 @@ test('document navigation follows the title on scroll and offers grouped actions
   await expect(page.locator('.presence-avatar')).toHaveCount(0);
   await expect(nav).toHaveText('Amate/Guía de uso');
   await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Mostrar secciones' }).click();
   await expect(page.getByRole('navigation', { name: 'En esta página' })
     .getByRole('button', { name: 'Comentarios', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Contraer barra lateral' }).click();

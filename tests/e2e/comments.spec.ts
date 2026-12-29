@@ -38,6 +38,7 @@ test('people and consented MCP agents mention each other, reply, react, edit and
     const path = `/app?workspace=${workspace.id}&document=${document.id}`;
     await page.goto(url(path));
     await page.clock.install();
+    await page.getByRole('button', { name: 'Mostrar secciones' }).click();
     await page.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
     const conversation = page.getByRole('region', { name: 'Comentarios del documento', exact: true });
     await expect(conversation.locator('[data-comment-id]')).toHaveCount(1);
@@ -85,6 +86,7 @@ test('people and consented MCP agents mention each other, reply, react, edit and
     const reader = await readerContext.newPage();
     await reader.goto(url(path));
     await expect(reader.getByLabel('Contenido del documento, solo lectura', { exact: true })).toHaveAttribute('contenteditable', 'false');
+    await reader.getByRole('button', { name: 'Mostrar secciones' }).click();
     await reader.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
     const readerConversation = reader.getByRole('region', { name: 'Comentarios del documento', exact: true });
     const readerComposer = readerConversation.getByRole('combobox', { name: 'Tu comentario', exact: true });
@@ -178,6 +180,7 @@ test('a delayed conversation response preserves comments posted while it was loa
   });
   try {
     await page.goto(url(`/app?workspace=${workspace.id}&document=${document.id}`));
+    await page.getByRole('button', { name: 'Mostrar secciones' }).click();
     await page.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
     await expect.poll(() => held).toBe(true);
     const conversation = page.getByRole('region', { name: 'Comentarios del documento', exact: true });
@@ -242,6 +245,7 @@ test('automatic refresh preserves loaded threads, replies and drafts while catch
   for (let index = 0; index < 23; index++) await api(page.request, base, 'POST', { id: randomUUID(), parentId: root.id, body: `Respuesta original ${index}` });
   await page.goto(url(`/app?workspace=${workspace.id}&document=${document.id}`));
   await page.clock.install();
+  await page.getByRole('button', { name: 'Mostrar secciones' }).click();
   await page.getByRole('navigation', { name: 'En esta página' }).getByRole('button', { name: 'Comentarios', exact: true }).click();
   const conversation = page.getByRole('region', { name: 'Comentarios del documento', exact: true });
   await expect(conversation.locator('.comment-thread')).toHaveCount(20);

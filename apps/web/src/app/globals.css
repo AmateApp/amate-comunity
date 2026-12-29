@@ -871,7 +871,8 @@ textarea.document-title:focus-visible { outline: 0; box-shadow: 0 1px 0 var(--am
 .workspace-shell:has(.sidebar-resize-handle[data-resizing="true"]) { user-select: none; cursor: col-resize; }
 /* A quiet progress rail with a comfortable hit area around the fine ticks. */
 .reading-page { padding-right: 56px; }
-.document-minimap { position: fixed; z-index: 15; right: 6px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 32px; height: min(130px, 40vh); padding: 8px; border: 0; background: transparent; color: var(--amate-muted); cursor: pointer; touch-action: none; user-select: none; }
+.reading-layout { --minimap-height: min(130px, 40vh); }
+.document-minimap { position: fixed; z-index: 15; right: 6px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 32px; height: var(--minimap-height, min(130px, 40vh)); padding: 8px; border: 0; background: transparent; color: var(--amate-muted); cursor: pointer; touch-action: none; user-select: none; }
 .document-minimap-tick { flex-shrink: 0; width: 16px; height: 2px; border-radius: 1px; background: currentColor; pointer-events: none; transition: color .12s ease; }
 .document-minimap[hidden] { display: none; }
 .document-minimap:hover { color: var(--amate-muted); }
@@ -978,7 +979,9 @@ textarea.document-title:focus-visible { outline: 0; box-shadow: 0 1px 0 var(--am
   .reading-rail { align-self: start; position: sticky; top: 28px; margin-top: 76px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; color: var(--ws-foreground, var(--color-foreground)); }
   .workspace-main .reading-rail { top: calc(var(--workspace-top-height, 56px) + 20px); }
   .reading-rail nav { max-width: 100%; }
-  .reading-rail nav > p { margin: 0 0 12px; font-size: .86rem; font-weight: 600; }
+  .reading-outline-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; min-height: 28px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
+  .reading-outline-toggle[aria-expanded="false"] { position: fixed; right: 6px; bottom: calc(50% + var(--minimap-height) / 2 + 4px); width: 32px; color: var(--amate-muted); }
+  .reading-outline-toggle:hover, .reading-outline-toggle:focus-visible { background: color-mix(in srgb, currentColor 9%, transparent); }
   .reading-rail ul { max-height: calc(100dvh - 175px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 0; padding: 0; list-style: none; }
   .reading-rail nav button { display: block; width: 100%; text-align: start; padding: 6px 6px 6px 12px; border: 0; border-inline-start: 2px solid color-mix(in srgb, currentColor 22%, transparent); color: color-mix(in srgb, var(--ws-foreground, var(--color-foreground)) 74%, var(--ws-background, var(--color-background))); background: transparent; overflow-wrap: anywhere; font-size: .94rem; line-height: 1.45; }
   .reading-rail nav button:hover, .reading-rail nav button[aria-current="location"] { color: var(--accent); border-inline-start-color: currentColor; }
