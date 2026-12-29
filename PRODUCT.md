@@ -46,7 +46,7 @@ The sidebar keeps the workspace switcher and account available as you move throu
 | Expand children | Use the folder arrow or stacked page icon. |
 | Change the navigation label | Choose **… → Organize → Navigation label** or select the label above the title. Editors can set short text, an emoji and color. |
 | Inspect changes | Select the edit time under the title for dates, versions and effective dates. **Show editors** gives block attribution where permitted. |
-| Move around a long page | Use the heading outline on larger screens. Tasks and comments appear there when available. |
+| Move around a long page | On larger screens, select **Show sections** above the minimap to open **On this page**. Select **Hide sections** to return to the minimap. Tasks and comments appear there when available. |
 
 You can type a title immediately. The server confirms creation before collaborative body editing starts. If the response is lost, the browser retries with the original operation ID. Search snippets and companion citations open their source section.
 

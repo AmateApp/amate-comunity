@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useT } from '@/i18n/client';
 import { ReadingCopyButton } from './reading-copy-button';
 import { revealReadingSection } from './reading-section';
@@ -44,6 +45,10 @@ export function ReadingLayout({ title, children, section, sections }: { title: s
   const body = useRef<HTMLDivElement>(null);
   const outline = useRef<HTMLUListElement>(null);
   const jump = useRef<{ element: HTMLElement; scrollY: number } | null>(null);
+  const outlineId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const toggleLabel = expanded ? t('Ocultar secciones') : t('Mostrar secciones');
+  const ToggleIcon = expanded ? PanelRightClose : PanelRightOpen;
   const [ready, setReady] = useState(false);
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [active, setActive] = useState<HTMLElement | null>(null);
@@ -137,20 +142,26 @@ export function ReadingLayout({ title, children, section, sections }: { title: s
   }, []);
 
   useEffect(() => {
+    if (!expanded) return;
     const list = outline.current;
     const button = list?.querySelector('[aria-current="location"]');
     if (!list || !button || list.scrollHeight <= list.clientHeight) return;
     const bounds = list.getBoundingClientRect(), selected = button.getBoundingClientRect();
     if (selected.top < bounds.top) list.scrollTop += selected.top - bounds.top;
     else if (selected.bottom > bounds.bottom) list.scrollTop += selected.bottom - bounds.bottom;
-  }, [active]);
+  }, [active, expanded]);
 
   const baseLevel = headings.reduce((level, h) => h.level ? Math.min(level, h.level) : level, 6);
-  return <div className="reading-layout" data-outline={headings.some(h => h.level > 0) || undefined}>
+  return <div className="reading-layout" data-outline={expanded && headings.length > 0 || undefined}>
     <div className="reading-body" ref={body}>{children}</div>
     <aside className="reading-rail" aria-label={t('Herramientas de lectura')}>
-      {headings.length > 0 && <nav aria-label={t('En esta página')}>
-        <p>{t('En esta página')}</p>
+      {headings.length > 0 && <button className="reading-outline-toggle" type="button"
+        aria-label={toggleLabel} title={toggleLabel} aria-expanded={expanded}
+        aria-controls={outlineId} onClick={() => setExpanded(value => !value)}>
+        {expanded && t('En esta página')}
+        <ToggleIcon size={16} aria-hidden="true" />
+      </button>}
+      {headings.length > 0 && <nav id={outlineId} hidden={!expanded} aria-label={t('En esta página')}>
         <ul ref={outline}>{headings.map(({ element, text, level }, i) => <li key={element.dataset.readingSection || element.dataset.sectionId || i}>
           <button type="button" aria-current={element === active ? 'location' : undefined} style={{ paddingInlineStart: 12 + (level ? Math.min(level - baseLevel, 3) * 9 : 0) }}
             onClick={event => {
